@@ -37,13 +37,13 @@
       <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent">
         <dc:Bounds x="152" y="102" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="158" y="145" width="24" height="14" />
+          <dc:Bounds x="130" y="145" width="80" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1jmq3se_di" bpmnElement="EndEvent">
         <dc:Bounds x="392" y="102" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="400" y="145" width="20" height="14" />
+          <dc:Bounds x="370" y="145" width="80" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0le5362_di" bpmnElement="make-request">
@@ -58,11 +58,11 @@
         <di:waypoint x="392" y="120" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="TextAnnotation_tutorial_api_di" bpmnElement="TextAnnotation_tutorial_api">
-        <dc:Bounds x="142" y="22" width="200" height="80" />
+        <dc:Bounds x="122" y="0" width="330" height="70" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Association_tutorial_api_di" bpmnElement="Association_tutorial_api">
         <di:waypoint x="170" y="102" />
-        <di:waypoint x="242" y="102" />
+        <di:waypoint x="170" y="70" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
