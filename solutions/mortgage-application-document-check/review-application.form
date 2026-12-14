@@ -1,0 +1,90 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.11.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "2df0382"
+  },
+  "schemaVersion": 19,
+  "id": "review-application",
+  "type": "default",
+  "components": [
+    {
+      "id": "Text_15",
+      "type": "text",
+      "text": "# Review application\n\n**Applicant:** {{applicantName}}  \n**Loan amount:** {{loanAmount}}  \n**Property postcode:** {{propertyPostcode}}"
+    },
+    {
+      "id": "Table_16",
+      "type": "table",
+      "label": "Issues found",
+      "dataSource": "=issues",
+      "rowCount": 20,
+      "columns": [
+        {
+          "label": "Issue",
+          "key": "code"
+        },
+        {
+          "label": "Details",
+          "key": "message"
+        }
+      ]
+    },
+    {
+      "id": "DynamicList_17",
+      "type": "dynamiclist",
+      "label": "Documents",
+      "path": "allDocuments",
+      "isRepeating": true,
+      "allowAddRemove": false,
+      "defaultRepetitions": 0,
+      "nonCollapsedItems": 10,
+      "showOutline": true,
+      "components": [
+        {
+          "id": "Text_18",
+          "type": "text",
+          "text": "=\"**\" + this.fileName + \"** · \" + (if this.documentType = null then \"unknown type\" else this.documentType) + \"\\n\\n\" + (if this.fields = null then \"_No data extracted_\" else \"- \" + string join(for e in get entries(this.fields) return e.key + \": \" + (if e.value = null then \"—\" else string(e.value)), \"\\n- \"))"
+        },
+        {
+          "id": "DocumentPreview_19",
+          "type": "documentPreview",
+          "label": "Document",
+          "dataSource": "=if this.document = null then [] else [this.document]",
+          "maxHeight": 400
+        }
+      ]
+    },
+    {
+      "id": "Radio_20",
+      "type": "radio",
+      "key": "reviewDecision",
+      "label": "Decision",
+      "values": [
+        {
+          "label": "Approve for underwriting",
+          "value": "APPROVE"
+        },
+        {
+          "label": "Request more documents",
+          "value": "REQUEST_DOCUMENTS"
+        },
+        {
+          "label": "Reject",
+          "value": "REJECT"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "id": "Textarea_21",
+      "type": "textarea",
+      "key": "reviewComment",
+      "label": "Comment",
+      "description": "Required when you request documents or reject. Shown to the applicant when you request documents."
+    }
+  ]
+}

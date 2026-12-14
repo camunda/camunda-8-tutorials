@@ -1525,6 +1525,1546 @@
         "0.3",
         "1.0"
       ]
+    },
+    "applicantName": {
+      "title": "Applicant name",
+      "type": "string",
+      "description": "Applicant's full name from the start form. Compared with the name on the ID.",
+      "examples": [
+        "Erika Mustermann"
+      ]
+    },
+    "loanAmount": {
+      "title": "Loan amount",
+      "type": "number",
+      "description": "Requested loan amount from the start form. Used for the loan-to-value check.",
+      "examples": [
+        240000
+      ]
+    },
+    "propertyPostcode": {
+      "title": "Property postcode",
+      "type": "string",
+      "description": "Postcode of the property to be financed, from the start form. Compared with the valuation report.",
+      "examples": [
+        "50667"
+      ]
+    },
+    "checkDate": {
+      "title": "Check date",
+      "type": "string",
+      "format": "date",
+      "description": "Optional date the checks treat as today. Set it in tests and sample runs so fixed sample dates keep passing.",
+      "examples": [
+        "2026-11-03"
+      ]
+    },
+    "documents": {
+      "title": "Documents",
+      "type": "array",
+      "description": "The uploaded documents of the current round: from the start form, then from Request missing documents.",
+      "items": {
+        "type": "object",
+        "title": "Document reference",
+        "description": "A Camunda document reference, as the file picker and the document store create it.",
+        "examples": [
+          {
+            "camunda.document.type": "camunda",
+            "storeId": "gcp",
+            "documentId": "7c1f…",
+            "contentHash": "…",
+            "metadata": {
+              "fileName": "pay-stub.pdf",
+              "contentType": "application/pdf",
+              "size": 2873
+            }
+          }
+        ],
+        "properties": {
+          "metadata": {
+            "type": "object",
+            "title": "Document metadata",
+            "description": "File name, content type and size.",
+            "examples": [
+              {
+                "fileName": "pay-stub.pdf",
+                "contentType": "application/pdf",
+                "size": 2873
+              }
+            ],
+            "properties": {
+              "fileName": {
+                "type": "string",
+                "title": "File name",
+                "description": "Name of the uploaded file.",
+                "examples": [
+                  "pay-stub.pdf"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        [
+          {
+            "camunda.document.type": "camunda",
+            "storeId": "gcp",
+            "documentId": "7c1f…",
+            "contentHash": "…",
+            "metadata": {
+              "fileName": "pay-stub.pdf",
+              "contentType": "application/pdf",
+              "size": 2873
+            }
+          }
+        ]
+      ]
+    },
+    "document": {
+      "type": "object",
+      "title": "Document",
+      "description": "The document one multi-instance run of Process each document works on.",
+      "examples": [
+        {
+          "camunda.document.type": "camunda",
+          "storeId": "gcp",
+          "documentId": "7c1f…",
+          "contentHash": "…",
+          "metadata": {
+            "fileName": "pay-stub.pdf",
+            "contentType": "application/pdf",
+            "size": 2873
+          }
+        }
+      ],
+      "properties": {
+        "metadata": {
+          "type": "object",
+          "title": "Document metadata",
+          "description": "File name, content type and size.",
+          "examples": [
+            {
+              "fileName": "pay-stub.pdf",
+              "contentType": "application/pdf",
+              "size": 2873
+            }
+          ],
+          "properties": {
+            "fileName": {
+              "type": "string",
+              "title": "File name",
+              "description": "Name of the uploaded file.",
+              "examples": [
+                "pay-stub.pdf"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "classification": {
+      "title": "Classification result",
+      "type": "object",
+      "description": "Result of the IDP classification connector for one document.",
+      "examples": [
+        {
+          "extractedValue": "PAY_STUB",
+          "confidence": "HIGH",
+          "reasoning": "Payslip with gross and net pay."
+        }
+      ],
+      "properties": {
+        "extractedValue": {
+          "type": "string",
+          "title": "Document type",
+          "description": "Output value of the matched document type, or UNCLASSIFIED.",
+          "examples": [
+            "PAY_STUB"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "title": "Confidence",
+          "description": "HIGH or LOW.",
+          "enum": [
+            "HIGH",
+            "LOW"
+          ],
+          "examples": [
+            "HIGH"
+          ]
+        },
+        "reasoning": {
+          "type": "string",
+          "title": "Reasoning",
+          "description": "The model's one- or two-sentence explanation.",
+          "examples": [
+            "Payslip with gross and net pay."
+          ]
+        }
+      }
+    },
+    "documentType": {
+      "title": "Document type",
+      "type": "string",
+      "description": "Type of the current document: the classifier's value, or the type a person picked in Confirm document type.",
+      "enum": [
+        "ID",
+        "PAY_STUB",
+        "BANK_STATEMENT",
+        "EMPLOYMENT_LETTER",
+        "PROPERTY_VALUATION",
+        "OTHER",
+        "UNCLASSIFIED"
+      ],
+      "examples": [
+        "PAY_STUB"
+      ]
+    },
+    "extraction": {
+      "title": "Extraction result",
+      "type": "object",
+      "description": "Result of an IDP unstructured extraction connector for one document.",
+      "examples": [
+        {
+          "extractedFields": {
+            "employeeName": "ERIKA MUSTERMANN",
+            "netPay": 3100
+          }
+        }
+      ],
+      "properties": {
+        "extractedFields": {
+          "type": "object",
+          "title": "Extracted fields",
+          "description": "One key per taxonomy item of the extraction template that matches the document type. Null when extraction failed or was skipped.",
+          "examples": [
+            {
+              "employeeName": "ERIKA MUSTERMANN",
+              "netPay": 3100
+            }
+          ],
+          "properties": {
+            "fullName": {
+              "type": "string",
+              "title": "fullName",
+              "description": "Extracted from the id.",
+              "examples": [
+                "ERIKA MUSTERMANN"
+              ]
+            },
+            "dateOfBirth": {
+              "type": "string",
+              "title": "dateOfBirth",
+              "description": "Extracted from the id.",
+              "examples": [
+                "1983-08-12"
+              ]
+            },
+            "idDocumentKind": {
+              "type": "string",
+              "title": "idDocumentKind",
+              "description": "Extracted from the id.",
+              "examples": [
+                "NATIONAL_ID"
+              ]
+            },
+            "documentNumber": {
+              "type": "string",
+              "title": "documentNumber",
+              "description": "Extracted from the id.",
+              "examples": [
+                "L01X00T47"
+              ]
+            },
+            "issuingCountry": {
+              "type": "string",
+              "title": "issuingCountry",
+              "description": "Extracted from the id.",
+              "examples": [
+                "DE"
+              ]
+            },
+            "expiryDate": {
+              "type": "string",
+              "title": "expiryDate",
+              "description": "Extracted from the id.",
+              "examples": [
+                "2031-08-01"
+              ]
+            },
+            "employeeName": {
+              "type": "string",
+              "title": "employeeName",
+              "description": "Extracted from the pay stub.",
+              "examples": [
+                "ERIKA MUSTERMANN"
+              ]
+            },
+            "employerName": {
+              "type": "string",
+              "title": "employerName",
+              "description": "Extracted from the pay stub.",
+              "examples": [
+                "NORTHWIND LOGISTICS"
+              ]
+            },
+            "payPeriodStart": {
+              "type": "string",
+              "title": "payPeriodStart",
+              "description": "Extracted from the pay stub.",
+              "examples": [
+                "2026-10-01"
+              ]
+            },
+            "payPeriodEnd": {
+              "type": "string",
+              "title": "payPeriodEnd",
+              "description": "Extracted from the pay stub.",
+              "examples": [
+                "2026-10-31"
+              ]
+            },
+            "payDate": {
+              "type": "string",
+              "title": "payDate",
+              "description": "Extracted from the pay stub.",
+              "examples": [
+                "2026-10-28"
+              ]
+            },
+            "grossPay": {
+              "type": "number",
+              "title": "grossPay",
+              "description": "Extracted from the pay stub.",
+              "examples": [
+                4250.0
+              ]
+            },
+            "netPay": {
+              "type": "number",
+              "title": "netPay",
+              "description": "Extracted from the pay stub.",
+              "examples": [
+                3100.0
+              ]
+            },
+            "currency": {
+              "type": "string",
+              "title": "currency",
+              "description": "Extracted from the pay stub.",
+              "examples": [
+                "EUR"
+              ]
+            },
+            "accountHolderName": {
+              "type": "string",
+              "title": "accountHolderName",
+              "description": "Extracted from the bank statement.",
+              "examples": [
+                "ERIKA MUSTERMANN"
+              ]
+            },
+            "bankName": {
+              "type": "string",
+              "title": "bankName",
+              "description": "Extracted from the bank statement.",
+              "examples": [
+                "Harbor Lane Bank"
+              ]
+            },
+            "statementPeriodStart": {
+              "type": "string",
+              "title": "statementPeriodStart",
+              "description": "Extracted from the bank statement.",
+              "examples": [
+                "2026-10-01"
+              ]
+            },
+            "statementPeriodEnd": {
+              "type": "string",
+              "title": "statementPeriodEnd",
+              "description": "Extracted from the bank statement.",
+              "examples": [
+                "2026-10-31"
+              ]
+            },
+            "closingBalance": {
+              "type": "number",
+              "title": "closingBalance",
+              "description": "Extracted from the bank statement.",
+              "examples": [
+                3902.06
+              ]
+            },
+            "salaryDeposits": {
+              "type": "array",
+              "title": "salaryDeposits",
+              "description": "Extracted from the bank statement.",
+              "examples": [
+                [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ]
+              ],
+              "items": {
+                "type": "object",
+                "title": "Salary deposit",
+                "description": "One incoming salary payment.",
+                "examples": [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "title": "Date",
+                    "description": "Booking date.",
+                    "examples": [
+                      "2026-10-28"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number",
+                    "title": "Amount",
+                    "description": "Amount received.",
+                    "examples": [
+                      3100
+                    ]
+                  },
+                  "payer": {
+                    "type": "string",
+                    "title": "Payer",
+                    "description": "Payer name in upper case.",
+                    "examples": [
+                      "NORTHWIND LOGISTICS"
+                    ]
+                  }
+                }
+              }
+            },
+            "returnedPayments": {
+              "type": "number",
+              "title": "returnedPayments",
+              "description": "Extracted from the bank statement.",
+              "examples": [
+                0
+              ]
+            },
+            "jobTitle": {
+              "type": "string",
+              "title": "jobTitle",
+              "description": "Extracted from the employment letter.",
+              "examples": [
+                "Senior Logistics Planner"
+              ]
+            },
+            "employmentStartDate": {
+              "type": "string",
+              "title": "employmentStartDate",
+              "description": "Extracted from the employment letter.",
+              "examples": [
+                "2021-03-15"
+              ]
+            },
+            "contractType": {
+              "type": "string",
+              "title": "contractType",
+              "description": "Extracted from the employment letter.",
+              "examples": [
+                "PERMANENT"
+              ]
+            },
+            "probationEndDate": {
+              "type": "string",
+              "title": "probationEndDate",
+              "description": "Extracted from the employment letter.",
+              "examples": [
+                "2027-01-31"
+              ]
+            },
+            "annualGrossSalary": {
+              "type": "number",
+              "title": "annualGrossSalary",
+              "description": "Extracted from the employment letter.",
+              "examples": [
+                51000
+              ]
+            },
+            "letterDate": {
+              "type": "string",
+              "title": "letterDate",
+              "description": "Extracted from the employment letter.",
+              "examples": [
+                "2026-11-02"
+              ]
+            },
+            "propertyAddress": {
+              "type": "string",
+              "title": "propertyAddress",
+              "description": "Extracted from the property valuation.",
+              "examples": [
+                "Musterweg 5, 50667 Köln"
+              ]
+            },
+            "propertyPostcode": {
+              "type": "string",
+              "title": "propertyPostcode",
+              "description": "Extracted from the property valuation.",
+              "examples": [
+                "50667"
+              ]
+            },
+            "valuationDate": {
+              "type": "string",
+              "title": "valuationDate",
+              "description": "Extracted from the property valuation.",
+              "examples": [
+                "2026-10-15"
+              ]
+            },
+            "marketValue": {
+              "type": "number",
+              "title": "marketValue",
+              "description": "Extracted from the property valuation.",
+              "examples": [
+                320000
+              ]
+            },
+            "valuerName": {
+              "type": "string",
+              "title": "valuerName",
+              "description": "Extracted from the property valuation.",
+              "examples": [
+                "Meridian Valuations"
+              ]
+            },
+            "materialConcerns": {
+              "type": "string",
+              "title": "materialConcerns",
+              "description": "Extracted from the property valuation.",
+              "examples": [
+                "Damp in the basement"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "processedDocuments": {
+      "title": "Processed documents",
+      "type": "array",
+      "description": "Output collection of Process each document for the current round.",
+      "items": {
+        "type": "object",
+        "title": "Processed document",
+        "description": "One document after classification and extraction.",
+        "examples": [
+          {
+            "fileName": "pay-stub.pdf",
+            "documentType": "PAY_STUB",
+            "classificationConfidence": "HIGH",
+            "classificationReasoning": "Payslip with gross and net pay.",
+            "fields": {
+              "employeeName": "ERIKA MUSTERMANN",
+              "netPay": 3100
+            }
+          }
+        ],
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "title": "File name",
+            "description": "Name of the uploaded file.",
+            "examples": [
+              "pay-stub.pdf"
+            ]
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Document type",
+            "description": "Classifier value, or the type a person picked.",
+            "enum": [
+              "ID",
+              "PAY_STUB",
+              "BANK_STATEMENT",
+              "EMPLOYMENT_LETTER",
+              "PROPERTY_VALUATION",
+              "OTHER"
+            ],
+            "examples": [
+              "PAY_STUB"
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "title": "Extracted fields",
+            "description": "One key per taxonomy item of the extraction template that matches the document type. Null when extraction failed or was skipped.",
+            "examples": [
+              {
+                "employeeName": "ERIKA MUSTERMANN",
+                "netPay": 3100
+              }
+            ],
+            "properties": {
+              "fullName": {
+                "type": "string",
+                "title": "fullName",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "ERIKA MUSTERMANN"
+                ]
+              },
+              "dateOfBirth": {
+                "type": "string",
+                "title": "dateOfBirth",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "1983-08-12"
+                ]
+              },
+              "idDocumentKind": {
+                "type": "string",
+                "title": "idDocumentKind",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "NATIONAL_ID"
+                ]
+              },
+              "documentNumber": {
+                "type": "string",
+                "title": "documentNumber",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "L01X00T47"
+                ]
+              },
+              "issuingCountry": {
+                "type": "string",
+                "title": "issuingCountry",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "DE"
+                ]
+              },
+              "expiryDate": {
+                "type": "string",
+                "title": "expiryDate",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "2031-08-01"
+                ]
+              },
+              "employeeName": {
+                "type": "string",
+                "title": "employeeName",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "ERIKA MUSTERMANN"
+                ]
+              },
+              "employerName": {
+                "type": "string",
+                "title": "employerName",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "NORTHWIND LOGISTICS"
+                ]
+              },
+              "payPeriodStart": {
+                "type": "string",
+                "title": "payPeriodStart",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "2026-10-01"
+                ]
+              },
+              "payPeriodEnd": {
+                "type": "string",
+                "title": "payPeriodEnd",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "2026-10-31"
+                ]
+              },
+              "payDate": {
+                "type": "string",
+                "title": "payDate",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "2026-10-28"
+                ]
+              },
+              "grossPay": {
+                "type": "number",
+                "title": "grossPay",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  4250.0
+                ]
+              },
+              "netPay": {
+                "type": "number",
+                "title": "netPay",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  3100.0
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "title": "currency",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "EUR"
+                ]
+              },
+              "accountHolderName": {
+                "type": "string",
+                "title": "accountHolderName",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  "ERIKA MUSTERMANN"
+                ]
+              },
+              "bankName": {
+                "type": "string",
+                "title": "bankName",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  "Harbor Lane Bank"
+                ]
+              },
+              "statementPeriodStart": {
+                "type": "string",
+                "title": "statementPeriodStart",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  "2026-10-01"
+                ]
+              },
+              "statementPeriodEnd": {
+                "type": "string",
+                "title": "statementPeriodEnd",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  "2026-10-31"
+                ]
+              },
+              "closingBalance": {
+                "type": "number",
+                "title": "closingBalance",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  3902.06
+                ]
+              },
+              "salaryDeposits": {
+                "type": "array",
+                "title": "salaryDeposits",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  [
+                    {
+                      "date": "2026-10-28",
+                      "amount": 3100.0,
+                      "payer": "NORTHWIND LOGISTICS"
+                    }
+                  ]
+                ],
+                "items": {
+                  "type": "object",
+                  "title": "Salary deposit",
+                  "description": "One incoming salary payment.",
+                  "examples": [
+                    {
+                      "date": "2026-10-28",
+                      "amount": 3100.0,
+                      "payer": "NORTHWIND LOGISTICS"
+                    }
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "title": "Date",
+                      "description": "Booking date.",
+                      "examples": [
+                        "2026-10-28"
+                      ]
+                    },
+                    "amount": {
+                      "type": "number",
+                      "title": "Amount",
+                      "description": "Amount received.",
+                      "examples": [
+                        3100
+                      ]
+                    },
+                    "payer": {
+                      "type": "string",
+                      "title": "Payer",
+                      "description": "Payer name in upper case.",
+                      "examples": [
+                        "NORTHWIND LOGISTICS"
+                      ]
+                    }
+                  }
+                }
+              },
+              "returnedPayments": {
+                "type": "number",
+                "title": "returnedPayments",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  0
+                ]
+              },
+              "jobTitle": {
+                "type": "string",
+                "title": "jobTitle",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "Senior Logistics Planner"
+                ]
+              },
+              "employmentStartDate": {
+                "type": "string",
+                "title": "employmentStartDate",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "2021-03-15"
+                ]
+              },
+              "contractType": {
+                "type": "string",
+                "title": "contractType",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "PERMANENT"
+                ]
+              },
+              "probationEndDate": {
+                "type": "string",
+                "title": "probationEndDate",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "2027-01-31"
+                ]
+              },
+              "annualGrossSalary": {
+                "type": "number",
+                "title": "annualGrossSalary",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  51000
+                ]
+              },
+              "letterDate": {
+                "type": "string",
+                "title": "letterDate",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "2026-11-02"
+                ]
+              },
+              "propertyAddress": {
+                "type": "string",
+                "title": "propertyAddress",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "Musterweg 5, 50667 Köln"
+                ]
+              },
+              "propertyPostcode": {
+                "type": "string",
+                "title": "propertyPostcode",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "50667"
+                ]
+              },
+              "valuationDate": {
+                "type": "string",
+                "title": "valuationDate",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "2026-10-15"
+                ]
+              },
+              "marketValue": {
+                "type": "number",
+                "title": "marketValue",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  320000
+                ]
+              },
+              "valuerName": {
+                "type": "string",
+                "title": "valuerName",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "Meridian Valuations"
+                ]
+              },
+              "materialConcerns": {
+                "type": "string",
+                "title": "materialConcerns",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "Damp in the basement"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        [
+          {
+            "fileName": "pay-stub.pdf",
+            "documentType": "PAY_STUB",
+            "classificationConfidence": "HIGH",
+            "classificationReasoning": "Payslip with gross and net pay.",
+            "fields": {
+              "employeeName": "ERIKA MUSTERMANN",
+              "netPay": 3100
+            }
+          }
+        ]
+      ]
+    },
+    "allDocuments": {
+      "title": "All documents",
+      "type": "array",
+      "description": "Processed documents of every round. When a type appears more than once, the checks use the newest.",
+      "items": {
+        "type": "object",
+        "title": "Processed document",
+        "description": "One document after classification and extraction.",
+        "examples": [
+          {
+            "fileName": "pay-stub.pdf",
+            "documentType": "PAY_STUB",
+            "classificationConfidence": "HIGH",
+            "classificationReasoning": "Payslip with gross and net pay.",
+            "fields": {
+              "employeeName": "ERIKA MUSTERMANN",
+              "netPay": 3100
+            }
+          }
+        ],
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "title": "File name",
+            "description": "Name of the uploaded file.",
+            "examples": [
+              "pay-stub.pdf"
+            ]
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Document type",
+            "description": "Classifier value, or the type a person picked.",
+            "enum": [
+              "ID",
+              "PAY_STUB",
+              "BANK_STATEMENT",
+              "EMPLOYMENT_LETTER",
+              "PROPERTY_VALUATION",
+              "OTHER"
+            ],
+            "examples": [
+              "PAY_STUB"
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "title": "Extracted fields",
+            "description": "One key per taxonomy item of the extraction template that matches the document type. Null when extraction failed or was skipped.",
+            "examples": [
+              {
+                "employeeName": "ERIKA MUSTERMANN",
+                "netPay": 3100
+              }
+            ],
+            "properties": {
+              "fullName": {
+                "type": "string",
+                "title": "fullName",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "ERIKA MUSTERMANN"
+                ]
+              },
+              "dateOfBirth": {
+                "type": "string",
+                "title": "dateOfBirth",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "1983-08-12"
+                ]
+              },
+              "idDocumentKind": {
+                "type": "string",
+                "title": "idDocumentKind",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "NATIONAL_ID"
+                ]
+              },
+              "documentNumber": {
+                "type": "string",
+                "title": "documentNumber",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "L01X00T47"
+                ]
+              },
+              "issuingCountry": {
+                "type": "string",
+                "title": "issuingCountry",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "DE"
+                ]
+              },
+              "expiryDate": {
+                "type": "string",
+                "title": "expiryDate",
+                "description": "Extracted from the id.",
+                "examples": [
+                  "2031-08-01"
+                ]
+              },
+              "employeeName": {
+                "type": "string",
+                "title": "employeeName",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "ERIKA MUSTERMANN"
+                ]
+              },
+              "employerName": {
+                "type": "string",
+                "title": "employerName",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "NORTHWIND LOGISTICS"
+                ]
+              },
+              "payPeriodStart": {
+                "type": "string",
+                "title": "payPeriodStart",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "2026-10-01"
+                ]
+              },
+              "payPeriodEnd": {
+                "type": "string",
+                "title": "payPeriodEnd",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "2026-10-31"
+                ]
+              },
+              "payDate": {
+                "type": "string",
+                "title": "payDate",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "2026-10-28"
+                ]
+              },
+              "grossPay": {
+                "type": "number",
+                "title": "grossPay",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  4250.0
+                ]
+              },
+              "netPay": {
+                "type": "number",
+                "title": "netPay",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  3100.0
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "title": "currency",
+                "description": "Extracted from the pay stub.",
+                "examples": [
+                  "EUR"
+                ]
+              },
+              "accountHolderName": {
+                "type": "string",
+                "title": "accountHolderName",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  "ERIKA MUSTERMANN"
+                ]
+              },
+              "bankName": {
+                "type": "string",
+                "title": "bankName",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  "Harbor Lane Bank"
+                ]
+              },
+              "statementPeriodStart": {
+                "type": "string",
+                "title": "statementPeriodStart",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  "2026-10-01"
+                ]
+              },
+              "statementPeriodEnd": {
+                "type": "string",
+                "title": "statementPeriodEnd",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  "2026-10-31"
+                ]
+              },
+              "closingBalance": {
+                "type": "number",
+                "title": "closingBalance",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  3902.06
+                ]
+              },
+              "salaryDeposits": {
+                "type": "array",
+                "title": "salaryDeposits",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  [
+                    {
+                      "date": "2026-10-28",
+                      "amount": 3100.0,
+                      "payer": "NORTHWIND LOGISTICS"
+                    }
+                  ]
+                ],
+                "items": {
+                  "type": "object",
+                  "title": "Salary deposit",
+                  "description": "One incoming salary payment.",
+                  "examples": [
+                    {
+                      "date": "2026-10-28",
+                      "amount": 3100.0,
+                      "payer": "NORTHWIND LOGISTICS"
+                    }
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "title": "Date",
+                      "description": "Booking date.",
+                      "examples": [
+                        "2026-10-28"
+                      ]
+                    },
+                    "amount": {
+                      "type": "number",
+                      "title": "Amount",
+                      "description": "Amount received.",
+                      "examples": [
+                        3100
+                      ]
+                    },
+                    "payer": {
+                      "type": "string",
+                      "title": "Payer",
+                      "description": "Payer name in upper case.",
+                      "examples": [
+                        "NORTHWIND LOGISTICS"
+                      ]
+                    }
+                  }
+                }
+              },
+              "returnedPayments": {
+                "type": "number",
+                "title": "returnedPayments",
+                "description": "Extracted from the bank statement.",
+                "examples": [
+                  0
+                ]
+              },
+              "jobTitle": {
+                "type": "string",
+                "title": "jobTitle",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "Senior Logistics Planner"
+                ]
+              },
+              "employmentStartDate": {
+                "type": "string",
+                "title": "employmentStartDate",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "2021-03-15"
+                ]
+              },
+              "contractType": {
+                "type": "string",
+                "title": "contractType",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "PERMANENT"
+                ]
+              },
+              "probationEndDate": {
+                "type": "string",
+                "title": "probationEndDate",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "2027-01-31"
+                ]
+              },
+              "annualGrossSalary": {
+                "type": "number",
+                "title": "annualGrossSalary",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  51000
+                ]
+              },
+              "letterDate": {
+                "type": "string",
+                "title": "letterDate",
+                "description": "Extracted from the employment letter.",
+                "examples": [
+                  "2026-11-02"
+                ]
+              },
+              "propertyAddress": {
+                "type": "string",
+                "title": "propertyAddress",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "Musterweg 5, 50667 Köln"
+                ]
+              },
+              "propertyPostcode": {
+                "type": "string",
+                "title": "propertyPostcode",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "50667"
+                ]
+              },
+              "valuationDate": {
+                "type": "string",
+                "title": "valuationDate",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "2026-10-15"
+                ]
+              },
+              "marketValue": {
+                "type": "number",
+                "title": "marketValue",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  320000
+                ]
+              },
+              "valuerName": {
+                "type": "string",
+                "title": "valuerName",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "Meridian Valuations"
+                ]
+              },
+              "materialConcerns": {
+                "type": "string",
+                "title": "materialConcerns",
+                "description": "Extracted from the property valuation.",
+                "examples": [
+                  "Damp in the basement"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        [
+          {
+            "fileName": "pay-stub.pdf",
+            "documentType": "PAY_STUB",
+            "classificationConfidence": "HIGH",
+            "classificationReasoning": "Payslip with gross and net pay.",
+            "fields": {
+              "employeeName": "ERIKA MUSTERMANN",
+              "netPay": 3100
+            }
+          }
+        ]
+      ]
+    },
+    "missingDocuments": {
+      "title": "Missing documents",
+      "type": "array",
+      "description": "Required document types that are missing, from check-documents-complete. Null when none are missing.",
+      "items": {
+        "type": "string",
+        "title": "Missing document",
+        "description": "Name of a missing document type.",
+        "examples": [
+          "Bank statement"
+        ]
+      },
+      "examples": [
+        [
+          "Bank statement"
+        ]
+      ]
+    },
+    "checks": {
+      "title": "Checks",
+      "type": "object",
+      "description": "Results of Compare documents: unread fields and one boolean or value per cross-document check.",
+      "examples": [
+        {
+          "missingFields": [],
+          "namesMatch": true,
+          "incomeMatchesDeposit": true,
+          "loanToValue": 0.75
+        }
+      ],
+      "properties": {
+        "missingFields": {
+          "type": "array",
+          "title": "Missing fields",
+          "description": "Required fields that could not be read.",
+          "items": {
+            "type": "string",
+            "title": "Missing field",
+            "description": "Document and field name.",
+            "examples": [
+              "Pay stub: net pay"
+            ]
+          },
+          "examples": [
+            [
+              "Pay stub: net pay"
+            ]
+          ]
+        },
+        "namesMatch": {
+          "type": "boolean",
+          "title": "Names match",
+          "description": "Names agree across the ID, pay stub, bank statement and employment letter.",
+          "examples": [
+            true
+          ]
+        },
+        "applicantMatchesId": {
+          "type": "boolean",
+          "title": "Applicant matches ID",
+          "description": "The start form name matches the ID.",
+          "examples": [
+            true
+          ]
+        },
+        "idValid": {
+          "type": "boolean",
+          "title": "ID valid",
+          "description": "The ID has not expired.",
+          "examples": [
+            true
+          ]
+        },
+        "payStubRecent": {
+          "type": "boolean",
+          "title": "Pay stub recent",
+          "description": "The latest pay stub is at most 60 days old.",
+          "examples": [
+            true
+          ]
+        },
+        "salaryFound": {
+          "type": "boolean",
+          "title": "Salary found",
+          "description": "The bank statement shows salary from the pay stub's employer.",
+          "examples": [
+            true
+          ]
+        },
+        "incomeMatchesDeposit": {
+          "type": "boolean",
+          "title": "Income matches deposit",
+          "description": "Net pay and the salary deposit differ by at most 5%.",
+          "examples": [
+            true
+          ]
+        },
+        "employerMatches": {
+          "type": "boolean",
+          "title": "Employer matches",
+          "description": "Pay stub and employment letter name the same employer.",
+          "examples": [
+            true
+          ]
+        },
+        "permanentEmployment": {
+          "type": "boolean",
+          "title": "Permanent employment",
+          "description": "The employment letter says the contract is permanent.",
+          "examples": [
+            true
+          ]
+        },
+        "probationOver": {
+          "type": "boolean",
+          "title": "Probation over",
+          "description": "Any probation period has ended.",
+          "examples": [
+            true
+          ]
+        },
+        "noReturnedPayments": {
+          "type": "boolean",
+          "title": "No returned payments",
+          "description": "The bank statement shows no returned payments.",
+          "examples": [
+            true
+          ]
+        },
+        "propertyMatches": {
+          "type": "boolean",
+          "title": "Property matches",
+          "description": "The valuation is for the postcode from the start form.",
+          "examples": [
+            true
+          ]
+        },
+        "loanToValue": {
+          "type": "number",
+          "title": "Loan to value",
+          "description": "Loan amount divided by the market value.",
+          "examples": [
+            0.75
+          ]
+        },
+        "valuationConcerns": {
+          "type": "string",
+          "title": "Valuation concerns",
+          "description": "The valuer's concerns, or null.",
+          "examples": [
+            "Damp in the basement"
+          ]
+        }
+      }
+    },
+    "issues": {
+      "title": "Issues",
+      "type": "array",
+      "description": "Failed checks for the reviewer, from find-application-issues. Null when there are none.",
+      "items": {
+        "type": "object",
+        "title": "Issue",
+        "description": "One failed check.",
+        "examples": [
+          {
+            "code": "INCOME_MISMATCH",
+            "message": "Net pay and the salary deposit differ by more than 5%"
+          }
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Issue code.",
+            "examples": [
+              "INCOME_MISMATCH"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Explanation for the reviewer.",
+            "examples": [
+              "Net pay and the salary deposit differ by more than 5%"
+            ]
+          }
+        }
+      },
+      "examples": [
+        [
+          {
+            "code": "INCOME_MISMATCH",
+            "message": "Net pay and the salary deposit differ by more than 5%"
+          }
+        ]
+      ]
+    },
+    "reviewDecision": {
+      "title": "Review decision",
+      "type": "string",
+      "description": "The reviewer's decision in Review application.",
+      "enum": [
+        "APPROVE",
+        "REQUEST_DOCUMENTS",
+        "REJECT"
+      ],
+      "examples": [
+        "APPROVE"
+      ]
+    },
+    "reviewComment": {
+      "title": "Review comment",
+      "type": "string",
+      "description": "The reviewer's comment. Shown to the applicant when documents are requested.",
+      "examples": [
+        "Please upload your new permanent contract letter."
+      ]
+    },
+    "missingDocument": {
+      "title": "Missing document",
+      "type": "string",
+      "description": "Output column of the Check documents complete decision (COLLECT). One required document type that is missing from the mortgage application package; the rows are collected into missingDocuments.",
+      "examples": [
+        "BANK_STATEMENT"
+      ]
+    },
+    "code": {
+      "title": "Issue code",
+      "type": "string",
+      "description": "Output column of the Find application issues decision (COLLECT) in the mortgage application document check. Machine-readable code of one failed cross-document check; the rows are collected into issues.",
+      "examples": [
+        "INCOME_MISMATCH"
+      ]
+    },
+    "message": {
+      "title": "Issue message",
+      "type": "string",
+      "description": "Output column of the Find application issues decision (COLLECT) in the mortgage application document check. Reviewer-facing explanation of one failed cross-document check; the rows are collected into issues.",
+      "examples": [
+        "Net pay on the pay stub doesn't match the salary deposit on the bank statement."
+      ]
     }
   },
   "a2aClientResponse": {

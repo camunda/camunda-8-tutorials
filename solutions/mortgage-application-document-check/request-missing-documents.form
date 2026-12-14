@@ -1,0 +1,40 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.11.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "2df0382"
+  },
+  "schemaVersion": 19,
+  "id": "request-missing-documents",
+  "type": "default",
+  "components": [
+    {
+      "id": "Text_12",
+      "type": "text",
+      "text": "=\"# More documents needed\\n\\nThe application is missing:\\n\\n- \" + string join(missingDocuments, \"\\n- \")",
+      "conditional": {
+        "hide": "=missingDocuments = null or count(missingDocuments) = 0"
+      }
+    },
+    {
+      "id": "Text_13",
+      "type": "text",
+      "text": "=\"# More documents needed\\n\\nThe reviewer asked for more documents:\\n\\n> \" + (if reviewComment = null then \"No comment given\" else reviewComment)",
+      "conditional": {
+        "hide": "=reviewDecision != \"REQUEST_DOCUMENTS\""
+      }
+    },
+    {
+      "id": "Filepicker_14",
+      "type": "filepicker",
+      "key": "documents",
+      "label": "Upload documents",
+      "multiple": true,
+      "accept": ".pdf",
+      "validate": {
+        "required": true
+      }
+    }
+  ]
+}

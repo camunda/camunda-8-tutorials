@@ -1,0 +1,34 @@
+{
+  "$schema": "https://camunda.com/schemas/runnable-example/v1.json",
+  "title": "Mortgage application document check",
+  "subtitle": "An IDP Blueprint: classification and extraction with human review",
+  "description": "Upload a mortgage application package and let the process sort it, read it and check it. IDP classifies each document and extracts its data, rules check that the package is complete and consistent, and only applications with issues go to a reviewer.",
+  "creator": "Camunda",
+  "camundaVersion": "8.11+",
+  "thumbnail": "docs/mortgage-application-document-check.png",
+  "thumbnailAlt": "BPMN model: a multi-instance sub-process classifies each document, sends unsure ones to a person, and extracts data with one of five IDP tasks; then DMN checks for missing documents and issues route to underwriting, a reviewer, or a request for more documents.",
+  "resources": [
+    "MortgageApplicationDocumentCheckProcess.bpmn",
+    "check-documents-complete.dmn",
+    "find-application-issues.dmn",
+    "mortgage-application-start.form",
+    "confirm-document-type.form",
+    "request-missing-documents.form",
+    "review-application.form",
+    "Classify mortgage documents.json",
+    "Extract identity document.json",
+    "Extract pay stub.json",
+    "Extract bank statement.json",
+    "Extract employment letter.json",
+    "Extract property valuation.json"
+  ],
+  "importTitle": "Mortgage Application Document Check",
+  "documentation": "https://github.com/camunda/camunda-8-tutorials/tree/main/solutions/mortgage-application-document-check",
+  "support": "https://forum.camunda.io/",
+  "sampleVariables": {
+    "applicantName": "Erika Mustermann",
+    "loanAmount": 240000,
+    "propertyPostcode": "50667",
+    "checkDate": "2026-11-03"
+  }
+}

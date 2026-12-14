@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_check_documents_complete" name="Check documents complete" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Web Modeler" exporterVersion="2df0382" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.11.0">
+  <decision id="check-documents-complete" name="Check documents complete">
+    <description>Lists the required document types that are missing from the application. Change a rule (for example 0 to &lt; 2) to require more documents of a type.</description>
+    <decisionTable id="DecisionTable_check_documents_complete" hitPolicy="COLLECT">
+      <input id="Input_1" label="Identity documents">
+        <inputExpression id="InputExpression_1" typeRef="number">
+          <text>count(allDocuments[item.documentType = "ID"])</text>
+        </inputExpression>
+      </input>
+      <input id="Input_2" label="Pay stubs">
+        <inputExpression id="InputExpression_2" typeRef="number">
+          <text>count(allDocuments[item.documentType = "PAY_STUB"])</text>
+        </inputExpression>
+      </input>
+      <input id="Input_3" label="Bank statements">
+        <inputExpression id="InputExpression_3" typeRef="number">
+          <text>count(allDocuments[item.documentType = "BANK_STATEMENT"])</text>
+        </inputExpression>
+      </input>
+      <input id="Input_4" label="Employment letters">
+        <inputExpression id="InputExpression_4" typeRef="number">
+          <text>count(allDocuments[item.documentType = "EMPLOYMENT_LETTER"])</text>
+        </inputExpression>
+      </input>
+      <input id="Input_5" label="Property valuations">
+        <inputExpression id="InputExpression_5" typeRef="number">
+          <text>count(allDocuments[item.documentType = "PROPERTY_VALUATION"])</text>
+        </inputExpression>
+      </input>
+      <output id="Output_1" label="Missing document" name="missingDocument" typeRef="string" />
+      <rule id="Rule_1">
+        <description>At least one identity document is required</description>
+        <inputEntry id="InputEntry_1_1">
+          <text>0</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_5">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_1_1">
+          <text>"Identity document"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_2">
+        <description>At least one pay stub is required</description>
+        <inputEntry id="InputEntry_2_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_2">
+          <text>0</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_5">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_2_1">
+          <text>"Pay stub"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_3">
+        <description>At least one bank statement is required</description>
+        <inputEntry id="InputEntry_3_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_3">
+          <text>0</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_5">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_3_1">
+          <text>"Bank statement"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_4">
+        <description>At least one employment letter is required</description>
+        <inputEntry id="InputEntry_4_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_4">
+          <text>0</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_5">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_4_1">
+          <text>"Employment letter"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_5">
+        <description>At least one property valuation is required</description>
+        <inputEntry id="InputEntry_5_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_5">
+          <text>0</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_5_1">
+          <text>"Property valuation"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_check_documents_complete">
+      <dmndi:DMNShape id="DMNShape_check_documents_complete" dmnElementRef="check-documents-complete">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

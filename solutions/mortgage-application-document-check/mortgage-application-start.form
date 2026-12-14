@@ -1,0 +1,77 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.11.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "2df0382"
+  },
+  "schemaVersion": 19,
+  "id": "mortgage-application-start",
+  "type": "default",
+  "components": [
+    {
+      "id": "Text_1",
+      "type": "text",
+      "text": "# Mortgage application\n\nUpload your application documents as PDFs. We need:\n\n- an identity document\n- your latest pay stub\n- a recent bank statement\n- an employment letter\n- the property valuation report"
+    },
+    {
+      "id": "Group_2",
+      "type": "group",
+      "label": "Applicant",
+      "showOutline": true,
+      "components": [
+        {
+          "id": "Textfield_3",
+          "type": "textfield",
+          "key": "applicantName",
+          "label": "Full name",
+          "description": "As shown on your identity document",
+          "validate": {
+            "required": true
+          }
+        },
+        {
+          "id": "Number_4",
+          "type": "number",
+          "key": "loanAmount",
+          "label": "Loan amount",
+          "appearance": {
+            "prefixAdorner": "€"
+          },
+          "validate": {
+            "required": true,
+            "min": 1
+          }
+        },
+        {
+          "id": "Textfield_5",
+          "type": "textfield",
+          "key": "propertyPostcode",
+          "label": "Property postcode",
+          "validate": {
+            "required": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group_6",
+      "type": "group",
+      "label": "Documents",
+      "showOutline": true,
+      "components": [
+        {
+          "id": "Filepicker_7",
+          "type": "filepicker",
+          "key": "documents",
+          "label": "Application documents",
+          "multiple": true,
+          "accept": ".pdf",
+          "validate": {
+            "required": true
+          }
+        }
+      ]
+    }
+  ]
+}

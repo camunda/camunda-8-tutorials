@@ -1,0 +1,65 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.11.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "2df0382"
+  },
+  "schemaVersion": 19,
+  "id": "confirm-document-type",
+  "type": "default",
+  "components": [
+    {
+      "id": "Text_8",
+      "type": "text",
+      "text": "# Confirm the document type\n\nThe model could not classify this document with confidence. Check the document and pick its type."
+    },
+    {
+      "id": "DocumentPreview_9",
+      "type": "documentPreview",
+      "label": "Document",
+      "dataSource": "=[document]",
+      "maxHeight": 600
+    },
+    {
+      "id": "Text_10",
+      "type": "text",
+      "text": "=\"**Model's reasoning:** \" + (if classification = null or classification.reasoning = null then \"none given\" else classification.reasoning)"
+    },
+    {
+      "id": "Radio_11",
+      "type": "radio",
+      "key": "documentType",
+      "label": "Document type",
+      "values": [
+        {
+          "label": "Identity document",
+          "value": "ID"
+        },
+        {
+          "label": "Pay stub",
+          "value": "PAY_STUB"
+        },
+        {
+          "label": "Bank statement",
+          "value": "BANK_STATEMENT"
+        },
+        {
+          "label": "Employment letter",
+          "value": "EMPLOYMENT_LETTER"
+        },
+        {
+          "label": "Property valuation",
+          "value": "PROPERTY_VALUATION"
+        },
+        {
+          "label": "Not part of the application",
+          "value": "OTHER"
+        }
+      ],
+      "validate": {
+        "required": true
+      }
+    }
+  ]
+}

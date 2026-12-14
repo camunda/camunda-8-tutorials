@@ -1,0 +1,787 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_find_application_issues" name="Find application issues" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Web Modeler" exporterVersion="2df0382" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.11.0">
+  <decision id="find-application-issues" name="Find application issues">
+    <description>Turns failed cross-document checks into issues for the reviewer. Thresholds (60 days, 5%, 80%) live here and in Compare documents.</description>
+    <decisionTable id="DecisionTable_find_application_issues" hitPolicy="COLLECT">
+      <input id="Input_1" label="Fields not read">
+        <inputExpression id="InputExpression_1" typeRef="number">
+          <text>count(checks.missingFields)</text>
+        </inputExpression>
+      </input>
+      <input id="Input_2" label="Names match">
+        <inputExpression id="InputExpression_2" typeRef="boolean">
+          <text>checks.namesMatch</text>
+        </inputExpression>
+      </input>
+      <input id="Input_3" label="Applicant matches ID">
+        <inputExpression id="InputExpression_3" typeRef="boolean">
+          <text>checks.applicantMatchesId</text>
+        </inputExpression>
+      </input>
+      <input id="Input_4" label="ID valid">
+        <inputExpression id="InputExpression_4" typeRef="boolean">
+          <text>checks.idValid</text>
+        </inputExpression>
+      </input>
+      <input id="Input_5" label="Pay stub recent">
+        <inputExpression id="InputExpression_5" typeRef="boolean">
+          <text>checks.payStubRecent</text>
+        </inputExpression>
+      </input>
+      <input id="Input_6" label="Salary deposit found">
+        <inputExpression id="InputExpression_6" typeRef="boolean">
+          <text>checks.salaryFound</text>
+        </inputExpression>
+      </input>
+      <input id="Input_7" label="Income matches deposit">
+        <inputExpression id="InputExpression_7" typeRef="boolean">
+          <text>checks.incomeMatchesDeposit</text>
+        </inputExpression>
+      </input>
+      <input id="Input_8" label="Employer matches">
+        <inputExpression id="InputExpression_8" typeRef="boolean">
+          <text>checks.employerMatches</text>
+        </inputExpression>
+      </input>
+      <input id="Input_9" label="Permanent employment">
+        <inputExpression id="InputExpression_9" typeRef="boolean">
+          <text>checks.permanentEmployment</text>
+        </inputExpression>
+      </input>
+      <input id="Input_10" label="Probation over">
+        <inputExpression id="InputExpression_10" typeRef="boolean">
+          <text>checks.probationOver</text>
+        </inputExpression>
+      </input>
+      <input id="Input_11" label="No returned payments">
+        <inputExpression id="InputExpression_11" typeRef="boolean">
+          <text>checks.noReturnedPayments</text>
+        </inputExpression>
+      </input>
+      <input id="Input_12" label="Property matches">
+        <inputExpression id="InputExpression_12" typeRef="boolean">
+          <text>checks.propertyMatches</text>
+        </inputExpression>
+      </input>
+      <input id="Input_13" label="Loan to value">
+        <inputExpression id="InputExpression_13" typeRef="number">
+          <text>checks.loanToValue</text>
+        </inputExpression>
+      </input>
+      <input id="Input_14" label="Valuer concerns">
+        <inputExpression id="InputExpression_14" typeRef="string">
+          <text>checks.valuationConcerns</text>
+        </inputExpression>
+      </input>
+      <output id="Output_1" label="Issue" name="code" typeRef="string" />
+      <output id="Output_2" label="Details" name="message" typeRef="string" />
+      <rule id="Rule_1">
+        <inputEntry id="InputEntry_1_1">
+          <text>&gt; 0</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_1_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_1_1">
+          <text>"MISSING_FIELDS"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_1_2">
+          <text>"Could not read: " + string join(checks.missingFields, ", ")</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_2">
+        <inputEntry id="InputEntry_2_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_2">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_2_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_2_1">
+          <text>"NAME_MISMATCH"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_2_2">
+          <text>"Names differ across the ID, pay stub, bank statement and employment letter"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_3">
+        <inputEntry id="InputEntry_3_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_3">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_3_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_3_1">
+          <text>"APPLICANT_NOT_ID_HOLDER"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_3_2">
+          <text>"The applicant's name does not match the ID"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_4">
+        <inputEntry id="InputEntry_4_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_4">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_4_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_4_1">
+          <text>"ID_EXPIRED"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_4_2">
+          <text>"The ID has expired"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_5">
+        <inputEntry id="InputEntry_5_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_5">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_5_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_5_1">
+          <text>"PAY_STUB_OLD"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_5_2">
+          <text>"The latest pay stub is older than 60 days"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_6">
+        <inputEntry id="InputEntry_6_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_6">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_6_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_6_1">
+          <text>"NO_SALARY_DEPOSIT"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_6_2">
+          <text>"No salary from the employer on the bank statement"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_7">
+        <inputEntry id="InputEntry_7_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_7">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_7_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_7_1">
+          <text>"INCOME_MISMATCH"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_7_2">
+          <text>"Net pay and the salary deposit differ by more than 5%"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_8">
+        <inputEntry id="InputEntry_8_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_8">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_8_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_8_1">
+          <text>"EMPLOYER_MISMATCH"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_8_2">
+          <text>"The pay stub and the employment letter name different employers"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_9">
+        <inputEntry id="InputEntry_9_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_9">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_9_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_9_1">
+          <text>"NOT_PERMANENT"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_9_2">
+          <text>"Employment is not permanent"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_10">
+        <inputEntry id="InputEntry_10_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_10">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_10_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_10_1">
+          <text>"ON_PROBATION"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_10_2">
+          <text>"The applicant is still on probation"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_11">
+        <inputEntry id="InputEntry_11_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_11">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_11_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_11_1">
+          <text>"RETURNED_PAYMENTS"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_11_2">
+          <text>"The bank statement shows returned payments"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_12">
+        <inputEntry id="InputEntry_12_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_12">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_12_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_12_1">
+          <text>"PROPERTY_MISMATCH"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_12_2">
+          <text>"The valuation is for a different postcode"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_13">
+        <inputEntry id="InputEntry_13_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_13">
+          <text>&gt; 0.8</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_13_14">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_13_1">
+          <text>"HIGH_LTV"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_13_2">
+          <text>"Loan-to-value is above 80%"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_14">
+        <inputEntry id="InputEntry_14_1">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_2">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_3">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_4">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_5">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_6">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_7">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_8">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_9">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_10">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_11">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_12">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_13">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="InputEntry_14_14">
+          <text>not(null)</text>
+        </inputEntry>
+        <outputEntry id="OutputEntry_14_1">
+          <text>"VALUATION_CONCERNS"</text>
+        </outputEntry>
+        <outputEntry id="OutputEntry_14_2">
+          <text>"Valuer notes: " + checks.valuationConcerns</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_find_application_issues">
+      <dmndi:DMNShape id="DMNShape_find_application_issues" dmnElementRef="find-application-issues">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>
