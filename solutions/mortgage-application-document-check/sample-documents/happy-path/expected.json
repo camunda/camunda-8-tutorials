@@ -1,0 +1,77 @@
+{
+  "documents": {
+    "identity-document.pdf": {
+      "documentType": "ID",
+      "fields": {
+        "fullName": "ERIKA MUSTERMANN",
+        "dateOfBirth": "1983-08-12",
+        "idDocumentKind": "NATIONAL_ID",
+        "documentNumber": "L01X00T47",
+        "issuingCountry": "DE",
+        "expiryDate": "2031-08-01"
+      }
+    },
+    "pay-stub.pdf": {
+      "documentType": "PAY_STUB",
+      "fields": {
+        "employeeName": "ERIKA MUSTERMANN",
+        "employerName": "NORTHWIND LOGISTICS",
+        "payPeriodStart": "2026-10-01",
+        "payPeriodEnd": "2026-10-31",
+        "payDate": "2026-10-28",
+        "grossPay": 4250.0,
+        "netPay": 3100.0,
+        "currency": "EUR"
+      }
+    },
+    "bank-statement.pdf": {
+      "documentType": "BANK_STATEMENT",
+      "fields": {
+        "accountHolderName": "ERIKA MUSTERMANN",
+        "bankName": "Harbor Lane Bank",
+        "statementPeriodStart": "2026-10-01",
+        "statementPeriodEnd": "2026-10-31",
+        "closingBalance": 3902.06,
+        "currency": "EUR",
+        "salaryDeposits": [
+          {
+            "date": "2026-10-28",
+            "amount": 3100.0,
+            "payer": "NORTHWIND LOGISTICS"
+          }
+        ],
+        "returnedPayments": 0
+      }
+    },
+    "employment-letter.pdf": {
+      "documentType": "EMPLOYMENT_LETTER",
+      "fields": {
+        "employeeName": "ERIKA MUSTERMANN",
+        "employerName": "NORTHWIND LOGISTICS",
+        "jobTitle": "Senior Logistics Planner",
+        "employmentStartDate": "2021-03-15",
+        "contractType": "PERMANENT",
+        "probationEndDate": null,
+        "annualGrossSalary": 51000,
+        "letterDate": "2026-11-02"
+      }
+    },
+    "property-valuation.pdf": {
+      "documentType": "PROPERTY_VALUATION",
+      "fields": {
+        "propertyAddress": "Musterweg 5, 50667 K\u00f6ln",
+        "propertyPostcode": "50667",
+        "valuationDate": "2026-10-15",
+        "marketValue": 320000,
+        "currency": "EUR",
+        "valuerName": "Meridian Valuations",
+        "materialConcerns": null
+      }
+    }
+  },
+  "expectedOutcome": {
+    "missingDocuments": [],
+    "issues": [],
+    "end": "Ready for underwriting"
+  }
+}

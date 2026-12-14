@@ -47,3 +47,4 @@ Solutions:
 * Level Complex
    * [RPA Orchestration UI Path](solutions/rpa-orchestration-uipath)
    * [CI/CD Pipeline](solutions/ci-cd)
+   * [Bank: Mortgage Application Document Check (IDP, Camunda 8.11+)](solutions/mortgage-application-document-check)

@@ -1,0 +1,805 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_Mortgage" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="29a06ec" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.11.0">
+  <bpmn:process id="MortgageApplicationDocumentCheckProcess" name="Mortgage application document check" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_ApplicationReceived" name="Mortgage application received">
+      <bpmn:extensionElements>
+        <zeebe:formDefinition formId="mortgage-application-start" />
+      </bpmn:extensionElements>
+      <bpmn:outgoing>SequenceFlow_ApplicationReceived</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_DocumentsReceived">
+      <bpmn:incoming>SequenceFlow_ApplicationReceived</bpmn:incoming>
+      <bpmn:incoming>SequenceFlow_NewDocumentsUploaded</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToReadEachDocument</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="Task_ReadEachDocument" name="Read each document">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:input source="=null" target="classification" />
+          <zeebe:input source="=null" target="documentType" />
+          <zeebe:input source="=null" target="extraction" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_ToReadEachDocument</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToCollectProcessedDocuments</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics>
+        <bpmn:extensionElements>
+          <zeebe:loopCharacteristics inputCollection="=documents" inputElement="document" outputCollection="processedDocuments" outputElement="={&#10;  document: document,&#10;  fileName: document.metadata.fileName,&#10;  documentType: documentType,&#10;  classificationConfidence: classification.confidence,&#10;  classificationReasoning: classification.reasoning,&#10;  fields: if extraction = null then null else extraction.extractedFields&#10;}" />
+        </bpmn:extensionElements>
+      </bpmn:multiInstanceLoopCharacteristics>
+      <bpmn:startEvent id="StartEvent_DocumentReceived" name="Document received">
+        <bpmn:outgoing>SequenceFlow_DocumentReceived</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="Task_ClassifyDocument" name="Classify document" zeebe:modelerTemplate="idp-classification-connector-9204d7ed-567a-4b10-a7b6-9f33c871d9fa" zeebe:modelerTemplateVersion="4" zeebe:modelerTemplateIcon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxnIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTptdWx0aXBseSI+CiAgICAgICAgPHBhdGggZD0iTTE5LjE3ODkgMEgwVjE5LjE3ODlIMTkuMTc4OVYwWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4wMSIvPgogICAgPC9nPgogICAgPHBhdGggZD0iTTEwLjE4NzkgOC45OTAxVjUuMzk0MDdINS4zOTMxOFYxMy43ODQ4SDEzLjc4MzlWOC45OTAxSDEwLjE4NzlaTTYuNTkxODYgNi41OTI3NEg4Ljk4OTIxVjguOTkwMUg2LjU5MTg2VjYuNTkyNzRaTTguOTg5MjEgMTIuNTg2MUg2LjU5MTg2VjEwLjE4ODhIOC45ODkyMVYxMi41ODYxWk0xMi41ODUyIDEyLjU4NjFIMTAuMTg3OVYxMC4xODg4SDEyLjU4NTJWMTIuNTg2MVoiIGZpbGw9IiNGQzVEMEQiLz4KICAgIDxwYXRoIGQ9Ik0xNS41ODE5IDE2Ljc4MTVIMy41OTUxNkMzLjI3NzM3IDE2Ljc4MTEgMi45NzI2OSAxNi42NTQ3IDIuNzQ3OTcgMTYuNDNDMi41MjMyNiAxNi4yMDUzIDIuMzk2ODUgMTUuOTAwNiAyLjM5NjQ4IDE1LjU4MjhWMy41OTYwNUMyLjM5Njg1IDMuMjc4MjUgMi41MjMyNiAyLjk3MzU3IDIuNzQ3OTcgMi43NDg4NkMyLjk3MjY5IDIuNTI0MTQgMy4yNzczNyAyLjM5NzczIDMuNTk1MTYgMi4zOTczN0g5LjU4ODU1VjMuNTk2MDVIMy41OTUxNlYxNS41ODI4SDE1LjU4MTlWOS41ODk0NEgxNi43ODA2VjE1LjU4MjhDMTYuNzgwMyAxNS45MDA2IDE2LjY1MzkgMTYuMjA1MyAxNi40MjkxIDE2LjQzQzE2LjIwNDQgMTYuNjU0NyAxNS44OTk3IDE2Ljc4MTEgMTUuNTgxOSAxNi43ODE1WiIgZmlsbD0iIzE2MTYxNiIvPgogICAgPHBhdGggZD0iTTE3IDcuNUgxMlY2LjVIMTdWNy41WiIgZmlsbD0iI0ZDNUQwRCIvPgogICAgPHBhdGggZD0iTTE3IDUuNUgxMlY0LjVIMTdWNS41WiIgZmlsbD0iI0ZDNUQwRCIvPgogICAgPHBhdGggZD0iTTE3IDMuNUgxNUgxMlYyLjVIMTdWMy41WiIgZmlsbD0iI0ZDNUQwRCIvPgo8L3N2Zz4K">
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="io.camunda:idp-classification-connector-template:1" retries="3" />
+          <zeebe:ioMapping>
+            <zeebe:input source="={&#10;  &#34;modelId&#34;: &#34;anthropic/claude-haiku-4.5&#34;,&#10;  &#34;maxTokens&#34;: 512&#10;}" target="input.converseData" />
+            <zeebe:input source="=[&#10;  {&#10;    &#34;name&#34;: &#34;ID Document&#34;,&#10;    &#34;classificationInstructions&#34;: &#34;Identify government-issued identification cards including driver&#39;s licenses, state IDs, national ID cards, containing photo, full name, date of birth, ID number, issue and expiration dates, address, and security features. Look for \&#34;Driver License\&#34;, \&#34;Identification Card\&#34;, \&#34;ID Number\&#34;, \&#34;Date of Birth\&#34;, \&#34;Expires\&#34;, government seals.&#34;,&#10;    &#34;description&#34;: &#34;Identification cards and driver&#39;s licenses&#34;,&#10;    &#34;outputValue&#34;: &#34;ID&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;Payslip/Pay Stub&#34;,&#10;    &#34;classificationInstructions&#34;: &#34;Identify documents showing employee compensation details, including employer and employee information, pay period, gross pay, deductions (taxes, insurance, retirement), net pay, and year-to-date totals. Look for words like \&#34;Payslip\&#34;, \&#34;Pay Stub\&#34;, \&#34;Earnings Statement\&#34;, \&#34;Gross Pay\&#34;, \&#34;Net Pay\&#34;, \&#34;Deductions\&#34;.&#34;,&#10;    &#34;description&#34;: &#34;Salary slips and wage statements&#34;,&#10;    &#34;outputValue&#34;: &#34;PAY_STUB&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;Bank Statement&#34;,&#10;    &#34;classificationInstructions&#34;: &#34;Identify documents from financial institutions showing account activity, including account holder information, account number, statement period, list of transactions with dates and amounts, beginning and ending balances. Look for bank logos, words like \&#34;Statement\&#34;, \&#34;Account Summary\&#34;, \&#34;Balance\&#34;, and transaction histories.&#34;,&#10;    &#34;description&#34;: &#34;Financial statements and account summaries&#34;,&#10;    &#34;outputValue&#34;: &#34;BANK_STATEMENT&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;Employment letter&#34;,&#10;    &#34;classificationInstructions&#34;: &#34;A letter on company letterhead that confirms someone&#39;s employment, usually addressed to whom it may concern or to a lender. States job title, start date, contract type or salary. It is prose, not a table of pay items.&#34;,&#10;    &#34;description&#34;: &#34;Confirms the job is real and stable&#34;,&#10;    &#34;outputValue&#34;: &#34;EMPLOYMENT_LETTER&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;Property valuation&#34;,&#10;    &#34;classificationInstructions&#34;: &#34;A valuation or appraisal report for a property, written by a valuer or surveyor. States the property address, the valuation date and a market value.&#34;,&#10;    &#34;description&#34;: &#34;Values the property that secures the loan&#34;,&#10;    &#34;outputValue&#34;: &#34;PROPERTY_VALUATION&#34;&#10;  }&#10;]" target="input.documentTypes" />
+            <zeebe:input source="UNCLASSIFIED" target="input.fallbackOutputValue" />
+            <zeebe:input source="=document" target="input.document" />
+            <zeebe:input source="multimodal" target="extractor.type" />
+            <zeebe:input source="openAi" target="ai.type" />
+            <zeebe:input source="=camunda.secrets.CAMUNDA_PROVIDED_LLM_API_ENDPOINT" target="ai.openAiEndpoint" />
+            <zeebe:input source="={&#34;Authorization&#34;: &#34;Bearer &#34; + camunda.secrets.CAMUNDA_PROVIDED_LLM_API_KEY}" target="ai.openAiHeaders" />
+            <zeebe:output source="=classification" target="classification" />
+            <zeebe:output source="=classification.extractedValue" target="documentType" />
+          </zeebe:ioMapping>
+          <zeebe:taskHeaders>
+            <zeebe:header key="elementTemplateVersion" value="3" />
+            <zeebe:header key="elementTemplateId" value="io.camunda.connector.IdpClassificationOutBoundTemplate.v1" />
+            <zeebe:header key="resultVariable" value="classification" />
+            <zeebe:header key="resultExpression" />
+            <zeebe:header key="errorExpression" value="=if error = null then null else bpmnError(&#34;IDP_FAILED&#34;, error.message)" />
+            <zeebe:header key="retryBackoff" value="PT30S" />
+            <zeebe:header key="jobTimeout" />
+          </zeebe:taskHeaders>
+        </bpmn:extensionElements>
+        <bpmn:incoming>SequenceFlow_DocumentReceived</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_ToDocumentTypeCertain</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="Gateway_DocumentTypeCertain" name="Type certain?" default="SequenceFlow_TypeCertain">
+        <bpmn:incoming>SequenceFlow_ToDocumentTypeCertain</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_TypeCertain</bpmn:outgoing>
+        <bpmn:outgoing>SequenceFlow_TypeNotCertain</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="Task_ConfirmDocumentType" name="Confirm document type">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="confirm-document-type" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>SequenceFlow_ToConfirmDocumentType</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_TypeConfirmed</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_DocumentTypeKnown">
+        <bpmn:incoming>SequenceFlow_TypeCertain</bpmn:incoming>
+        <bpmn:incoming>SequenceFlow_TypeConfirmed</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_ToExtractDocumentData</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="EndEvent_DocumentProcessed" name="Document processed">
+        <bpmn:incoming>SequenceFlow_DocumentProcessed</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="SequenceFlow_DocumentReceived" sourceRef="StartEvent_DocumentReceived" targetRef="Task_ClassifyDocument" />
+      <bpmn:sequenceFlow id="SequenceFlow_ToDocumentTypeCertain" sourceRef="Task_ClassifyDocument" targetRef="Gateway_DocumentTypeCertain" />
+      <bpmn:sequenceFlow id="SequenceFlow_TypeCertain" name="Yes" sourceRef="Gateway_DocumentTypeCertain" targetRef="Gateway_DocumentTypeKnown" />
+      <bpmn:sequenceFlow id="SequenceFlow_TypeNotCertain" name="No" sourceRef="Gateway_DocumentTypeCertain" targetRef="Gateway_TypeConfirmationNeeded">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=classification = null or classification.confidence = "LOW" or documentType = "UNCLASSIFIED"</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="SequenceFlow_TypeConfirmed" sourceRef="Task_ConfirmDocumentType" targetRef="Gateway_DocumentTypeKnown" />
+      <bpmn:sequenceFlow id="SequenceFlow_ToExtractDocumentData" sourceRef="Gateway_DocumentTypeKnown" targetRef="Task_ExtractDocumentData" />
+      <bpmn:boundaryEvent id="BoundaryEvent_ClassificationFailed" name="Classification failed" attachedToRef="Task_ClassifyDocument">
+        <bpmn:outgoing>SequenceFlow_ClassificationFailed</bpmn:outgoing>
+        <bpmn:errorEventDefinition id="BoundaryEvent_ClassificationFailed_definition" errorRef="Error_IdpFailed" />
+      </bpmn:boundaryEvent>
+      <bpmn:exclusiveGateway id="Gateway_TypeConfirmationNeeded">
+        <bpmn:incoming>SequenceFlow_TypeNotCertain</bpmn:incoming>
+        <bpmn:incoming>SequenceFlow_ClassificationFailed</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_ToConfirmDocumentType</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sequenceFlow id="SequenceFlow_ClassificationFailed" sourceRef="BoundaryEvent_ClassificationFailed" targetRef="Gateway_TypeConfirmationNeeded" />
+      <bpmn:sequenceFlow id="SequenceFlow_ToConfirmDocumentType" sourceRef="Gateway_TypeConfirmationNeeded" targetRef="Task_ConfirmDocumentType" />
+      <bpmn:subProcess id="Task_ExtractDocumentData" name="Extract document data">
+        <bpmn:incoming>SequenceFlow_ToExtractDocumentData</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_ToDocumentHandled</bpmn:outgoing>
+        <bpmn:exclusiveGateway id="Gateway_DocumentType" name="Document type?" default="SequenceFlow_OtherDocument">
+          <bpmn:incoming>SequenceFlow_ExtractionStarted</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_OtherDocument</bpmn:outgoing>
+          <bpmn:outgoing>SequenceFlow_IdentityDocument</bpmn:outgoing>
+          <bpmn:outgoing>SequenceFlow_PayStub</bpmn:outgoing>
+          <bpmn:outgoing>SequenceFlow_BankStatement</bpmn:outgoing>
+          <bpmn:outgoing>SequenceFlow_EmploymentLetter</bpmn:outgoing>
+          <bpmn:outgoing>SequenceFlow_PropertyValuation</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:serviceTask id="Task_ExtractIdentityDocument" name="Extract identity document" zeebe:modelerTemplate="idp-unstructured-extraction-connector-1b1c6232-f042-4d00-9328-4fd9bf82c4f9" zeebe:modelerTemplateVersion="3" zeebe:modelerTemplateIcon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8xXzcxKSI+CiAgICAgICAgPGcgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ij4KICAgICAgICAgICAgPHBhdGggZD0iTTE5LjE3ODkgMEgwVjE5LjE3ODlIMTkuMTc4OVYwWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4wMSIvPgogICAgICAgIDwvZz4KICAgICAgICA8cGF0aCBkPSJNMTAuMTg3OSA4Ljk5MDFWNS4zOTQwN0g1LjM5MzE4VjEzLjc4NDhIMTMuNzgzOVY4Ljk5MDFIMTAuMTg3OVpNNi41OTE4NiA2LjU5Mjc0SDguOTg5MjFWOC45OTAxSDYuNTkxODZWNi41OTI3NFpNOC45ODkyMSAxMi41ODYxSDYuNTkxODZWMTAuMTg4OEg4Ljk4OTIxVjEyLjU4NjFaTTEyLjU4NTIgMTIuNTg2MUgxMC4xODc5VjEwLjE4ODhIMTIuNTg1MlYxMi41ODYxWiIgZmlsbD0iI0ZDNUQwRCIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNS41ODE5IDE2Ljc4MTVIMy41OTUxNkMzLjI3NzM3IDE2Ljc4MTEgMi45NzI2OSAxNi42NTQ3IDIuNzQ3OTcgMTYuNDNDMi41MjMyNiAxNi4yMDUzIDIuMzk2ODUgMTUuOTAwNiAyLjM5NjQ4IDE1LjU4MjhWMy41OTYwNUMyLjM5Njg1IDMuMjc4MjUgMi41MjMyNiAyLjk3MzU3IDIuNzQ3OTcgMi43NDg4NkMyLjk3MjY5IDIuNTI0MTQgMy4yNzczNyAyLjM5NzczIDMuNTk1MTYgMi4zOTczN0g5LjU4ODU1VjMuNTk2MDVIMy41OTUxNlYxNS41ODI4SDE1LjU4MTlWOS41ODk0NEgxNi43ODA2VjE1LjU4MjhDMTYuNzgwMyAxNS45MDA2IDE2LjY1MzkgMTYuMjA1MyAxNi40MjkxIDE2LjQzQzE2LjIwNDQgMTYuNjU0NyAxNS44OTk3IDE2Ljc4MTEgMTUuNTgxOSAxNi43ODE1WiIgZmlsbD0iIzE2MTYxNiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNi41MjYzIDUuMDUyNjNDMTYuMzg2OCA1LjA1MjYzIDE2LjI1OTIgNS4xMzE0NyAxNi4xOTY4IDUuMjU2MjZMMTUuODgzNCA1Ljg4MzAyTDE1LjI1NjMgNi4xOTY3NkMxNS4xMzE1IDYuMjU5MTcgMTUuMDUyNiA2LjM4Njc2IDE1LjA1MjYgNi41MjYzMkMxNS4wNTI2IDYuNjY1ODcgMTUuMTMxNSA2Ljc5MzQ2IDE1LjI1NjMgNi44NTU4N0wxNS44ODM0IDcuMTY5MjVMMTYuMTk2OCA3Ljc5NjM3QzE2LjI1OTIgNy45MjExNiAxNi4zODY4IDggMTYuNTI2MyA4QzE2LjY2NTkgOCAxNi43OTM1IDcuOTIxMTYgMTYuODU1OSA3Ljc5NjM3TDE3LjE2OTYgNy4xNjkyNUwxNy43OTY0IDYuODU1ODdDMTcuOTIxMiA2Ljc5MzQ2IDE4IDYuNjY1ODcgMTggNi41MjYzMkMxOCA2LjM4Njc2IDE3LjkyMTIgNi4yNTkxNyAxNy43OTY0IDYuMTk2NzZMMTcuMTY5NiA1Ljg4MzAyTDE2Ljg1NTkgNS4yNTYyNkwxNi44Mjk2IDUuMjExNjRDMTYuNzYxNSA1LjExMjk0IDE2LjY0ODQgNS4wNTI2MyAxNi41MjYzIDUuMDUyNjNaTTEzLjAyNjMgMi4yODk0N0MxMi44ODY4IDIuMjg5NDcgMTIuNzU5MiAyLjM2ODMgMTIuNjk2OCAyLjQ5MzExTDEyLjE5OTIgMy40ODgyOEwxMS4yMDM2IDMuOTg2MjRDMTEuMDc4OCA0LjA0ODY1IDExIDQuMTc2MjMgMTEgNC4zMTU3OUMxMSA0LjQ1NTM1IDExLjA3ODggNC41ODI5MyAxMS4yMDM2IDQuNjQ1MzRMMTIuMTk5MiA1LjE0MjkzTDEyLjY5NjggNi4xMzg0OEMxMi43NTkyIDYuMjYzMjYgMTIuODg2OCA2LjM0MjExIDEzLjAyNjMgNi4zNDIxMUMxMy4xNjU5IDYuMzQyMTEgMTMuMjkzNSA2LjI2MzI2IDEzLjM1NTkgNi4xMzg0OEwxMy44NTM4IDUuMTQyOTNMMTQuODQ5IDQuNjQ1MzRDMTQuOTczOCA0LjU4MjkzIDE1LjA1MjYgNC40NTUzNSAxNS4wNTI2IDQuMzE1NzlDMTUuMDUyNiA0LjE3NjIzIDE0Ljk3MzggNC4wNDg2NSAxNC44NDkgMy45ODYyNEwxMy44NTM4IDMuNDg4MjhMMTMuMzU1OSAyLjQ5MzExTDEzLjMyOTYgMi40NDg1QzEzLjI2MTUgMi4zNDk3NyAxMy4xNDg0IDIuMjg5NDcgMTMuMDI2MyAyLjI4OTQ3Wk0xNi41MjYzIDFDMTYuMzg2OCAxIDE2LjI1OTIgMS4wNzg4MiAxNi4xOTY4IDEuMjAzNjRMMTUuODgzNCAxLjgzMDM5TDE1LjI1NjMgMi4xNDQxMkMxNS4xMzE1IDIuMjA2NTMgMTUuMDUyNiAyLjMzNDE0IDE1LjA1MjYgMi40NzM2OEMxNS4wNTI2IDIuNjEzMjMgMTUuMTMxNSAyLjc0MDg0IDE1LjI1NjMgMi44MDMyNUwxNS44ODM0IDMuMTE2NjJMMTYuMTk2OCAzLjc0MzczQzE2LjI1OTIgMy44Njg1MyAxNi4zODY4IDMuOTQ3MzcgMTYuNTI2MyAzLjk0NzM3QzE2LjY2NTkgMy45NDczNyAxNi43OTM1IDMuODY4NTMgMTYuODU1OSAzLjc0MzczTDE3LjE2OTYgMy4xMTY2MkwxNy43OTY0IDIuODAzMjVDMTcuOTIxMiAyLjc0MDg0IDE4IDIuNjEzMjMgMTggMi40NzM2OEMxOCAyLjMzNDE0IDE3LjkyMTIgMi4yMDY1MyAxNy43OTY0IDIuMTQ0MTJMMTcuMTY5NiAxLjgzMDM5TDE2Ljg1NTkgMS4yMDM2NEwxNi44Mjk2IDEuMTU5MDNDMTYuNzYxNSAxLjA2MDMgMTYuNjQ4NCAxIDE2LjUyNjMgMVoiIGZpbGw9IiNGQzVEMEQiLz4KICAgIDwvZz4KICAgIDxkZWZzPgogICAgICAgIDxjbGlwUGF0aCBpZD0iY2xpcDBfMV83MSI+CiAgICAgICAgICAgIDxyZWN0IHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0id2hpdGUiLz4KICAgICAgICA8L2NsaXBQYXRoPgogICAgPC9kZWZzPgo8L3N2Zz4K">
+          <bpmn:extensionElements>
+            <zeebe:taskDefinition type="io.camunda:idp-unstructured-connector-template:1" retries="3" />
+            <zeebe:ioMapping>
+              <zeebe:input source="=[&#10;  {&#10;    &#34;name&#34;: &#34;fullName&#34;,&#10;    &#34;prompt&#34;: &#34;The holder&#39;s name in upper case, given name then family name, without titles or middle names. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;dateOfBirth&#34;,&#10;    &#34;prompt&#34;: &#34;The holder&#39;s date of birth as YYYY-MM-DD. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;idDocumentKind&#34;,&#10;    &#34;prompt&#34;: &#34;One of PASSPORT, NATIONAL_ID, DRIVING_LICENCE. null if unclear.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;documentNumber&#34;,&#10;    &#34;prompt&#34;: &#34;The document number exactly as printed. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;issuingCountry&#34;,&#10;    &#34;prompt&#34;: &#34;The issuing country as an ISO 3166-1 alpha-2 code. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;expiryDate&#34;,&#10;    &#34;prompt&#34;: &#34;The expiry date as YYYY-MM-DD. null if not present.&#34;&#10;  }&#10;]" target="input.taxonomyItems" />
+              <zeebe:input source="={&#10;  &#34;modelId&#34;: &#34;anthropic/claude-haiku-4.5&#34;,&#10;  &#34;temperature&#34;: 0&#10;}" target="input.converseData" />
+              <zeebe:input source="=document" target="input.document" />
+              <zeebe:input source="multimodal" target="extractor.type" />
+              <zeebe:input source="openAi" target="ai.type" />
+              <zeebe:input source="=camunda.secrets.CAMUNDA_PROVIDED_LLM_API_ENDPOINT" target="ai.openAiEndpoint" />
+              <zeebe:input source="={&#34;Authorization&#34;: &#34;Bearer &#34; + camunda.secrets.CAMUNDA_PROVIDED_LLM_API_KEY}" target="ai.openAiHeaders" />
+            </zeebe:ioMapping>
+            <zeebe:taskHeaders>
+              <zeebe:header key="elementTemplateVersion" value="3" />
+              <zeebe:header key="elementTemplateId" value="io.camunda.connector.IdpUnstructuredExtractionOutBoundTemplate.v1" />
+              <zeebe:header key="resultVariable" value="extraction" />
+              <zeebe:header key="resultExpression" />
+              <zeebe:header key="errorExpression" value="=if error = null then null else bpmnError(&#34;IDP_FAILED&#34;, error.message)" />
+              <zeebe:header key="retryBackoff" value="PT30S" />
+              <zeebe:header key="jobTimeout" />
+            </zeebe:taskHeaders>
+          </bpmn:extensionElements>
+          <bpmn:incoming>SequenceFlow_IdentityDocument</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_IdentityDocumentExtracted</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:serviceTask id="Task_ExtractPayStub" name="Extract pay stub" zeebe:modelerTemplate="idp-unstructured-extraction-connector-3b00c2dd-a8ce-4fe4-9e8c-102d1f7aaf8c" zeebe:modelerTemplateVersion="3" zeebe:modelerTemplateIcon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8xXzcxKSI+CiAgICAgICAgPGcgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ij4KICAgICAgICAgICAgPHBhdGggZD0iTTE5LjE3ODkgMEgwVjE5LjE3ODlIMTkuMTc4OVYwWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4wMSIvPgogICAgICAgIDwvZz4KICAgICAgICA8cGF0aCBkPSJNMTAuMTg3OSA4Ljk5MDFWNS4zOTQwN0g1LjM5MzE4VjEzLjc4NDhIMTMuNzgzOVY4Ljk5MDFIMTAuMTg3OVpNNi41OTE4NiA2LjU5Mjc0SDguOTg5MjFWOC45OTAxSDYuNTkxODZWNi41OTI3NFpNOC45ODkyMSAxMi41ODYxSDYuNTkxODZWMTAuMTg4OEg4Ljk4OTIxVjEyLjU4NjFaTTEyLjU4NTIgMTIuNTg2MUgxMC4xODc5VjEwLjE4ODhIMTIuNTg1MlYxMi41ODYxWiIgZmlsbD0iI0ZDNUQwRCIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNS41ODE5IDE2Ljc4MTVIMy41OTUxNkMzLjI3NzM3IDE2Ljc4MTEgMi45NzI2OSAxNi42NTQ3IDIuNzQ3OTcgMTYuNDNDMi41MjMyNiAxNi4yMDUzIDIuMzk2ODUgMTUuOTAwNiAyLjM5NjQ4IDE1LjU4MjhWMy41OTYwNUMyLjM5Njg1IDMuMjc4MjUgMi41MjMyNiAyLjk3MzU3IDIuNzQ3OTcgMi43NDg4NkMyLjk3MjY5IDIuNTI0MTQgMy4yNzczNyAyLjM5NzczIDMuNTk1MTYgMi4zOTczN0g5LjU4ODU1VjMuNTk2MDVIMy41OTUxNlYxNS41ODI4SDE1LjU4MTlWOS41ODk0NEgxNi43ODA2VjE1LjU4MjhDMTYuNzgwMyAxNS45MDA2IDE2LjY1MzkgMTYuMjA1MyAxNi40MjkxIDE2LjQzQzE2LjIwNDQgMTYuNjU0NyAxNS44OTk3IDE2Ljc4MTEgMTUuNTgxOSAxNi43ODE1WiIgZmlsbD0iIzE2MTYxNiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNi41MjYzIDUuMDUyNjNDMTYuMzg2OCA1LjA1MjYzIDE2LjI1OTIgNS4xMzE0NyAxNi4xOTY4IDUuMjU2MjZMMTUuODgzNCA1Ljg4MzAyTDE1LjI1NjMgNi4xOTY3NkMxNS4xMzE1IDYuMjU5MTcgMTUuMDUyNiA2LjM4Njc2IDE1LjA1MjYgNi41MjYzMkMxNS4wNTI2IDYuNjY1ODcgMTUuMTMxNSA2Ljc5MzQ2IDE1LjI1NjMgNi44NTU4N0wxNS44ODM0IDcuMTY5MjVMMTYuMTk2OCA3Ljc5NjM3QzE2LjI1OTIgNy45MjExNiAxNi4zODY4IDggMTYuNTI2MyA4QzE2LjY2NTkgOCAxNi43OTM1IDcuOTIxMTYgMTYuODU1OSA3Ljc5NjM3TDE3LjE2OTYgNy4xNjkyNUwxNy43OTY0IDYuODU1ODdDMTcuOTIxMiA2Ljc5MzQ2IDE4IDYuNjY1ODcgMTggNi41MjYzMkMxOCA2LjM4Njc2IDE3LjkyMTIgNi4yNTkxNyAxNy43OTY0IDYuMTk2NzZMMTcuMTY5NiA1Ljg4MzAyTDE2Ljg1NTkgNS4yNTYyNkwxNi44Mjk2IDUuMjExNjRDMTYuNzYxNSA1LjExMjk0IDE2LjY0ODQgNS4wNTI2MyAxNi41MjYzIDUuMDUyNjNaTTEzLjAyNjMgMi4yODk0N0MxMi44ODY4IDIuMjg5NDcgMTIuNzU5MiAyLjM2ODMgMTIuNjk2OCAyLjQ5MzExTDEyLjE5OTIgMy40ODgyOEwxMS4yMDM2IDMuOTg2MjRDMTEuMDc4OCA0LjA0ODY1IDExIDQuMTc2MjMgMTEgNC4zMTU3OUMxMSA0LjQ1NTM1IDExLjA3ODggNC41ODI5MyAxMS4yMDM2IDQuNjQ1MzRMMTIuMTk5MiA1LjE0MjkzTDEyLjY5NjggNi4xMzg0OEMxMi43NTkyIDYuMjYzMjYgMTIuODg2OCA2LjM0MjExIDEzLjAyNjMgNi4zNDIxMUMxMy4xNjU5IDYuMzQyMTEgMTMuMjkzNSA2LjI2MzI2IDEzLjM1NTkgNi4xMzg0OEwxMy44NTM4IDUuMTQyOTNMMTQuODQ5IDQuNjQ1MzRDMTQuOTczOCA0LjU4MjkzIDE1LjA1MjYgNC40NTUzNSAxNS4wNTI2IDQuMzE1NzlDMTUuMDUyNiA0LjE3NjIzIDE0Ljk3MzggNC4wNDg2NSAxNC44NDkgMy45ODYyNEwxMy44NTM4IDMuNDg4MjhMMTMuMzU1OSAyLjQ5MzExTDEzLjMyOTYgMi40NDg1QzEzLjI2MTUgMi4zNDk3NyAxMy4xNDg0IDIuMjg5NDcgMTMuMDI2MyAyLjI4OTQ3Wk0xNi41MjYzIDFDMTYuMzg2OCAxIDE2LjI1OTIgMS4wNzg4MiAxNi4xOTY4IDEuMjAzNjRMMTUuODgzNCAxLjgzMDM5TDE1LjI1NjMgMi4xNDQxMkMxNS4xMzE1IDIuMjA2NTMgMTUuMDUyNiAyLjMzNDE0IDE1LjA1MjYgMi40NzM2OEMxNS4wNTI2IDIuNjEzMjMgMTUuMTMxNSAyLjc0MDg0IDE1LjI1NjMgMi44MDMyNUwxNS44ODM0IDMuMTE2NjJMMTYuMTk2OCAzLjc0MzczQzE2LjI1OTIgMy44Njg1MyAxNi4zODY4IDMuOTQ3MzcgMTYuNTI2MyAzLjk0NzM3QzE2LjY2NTkgMy45NDczNyAxNi43OTM1IDMuODY4NTMgMTYuODU1OSAzLjc0MzczTDE3LjE2OTYgMy4xMTY2MkwxNy43OTY0IDIuODAzMjVDMTcuOTIxMiAyLjc0MDg0IDE4IDIuNjEzMjMgMTggMi40NzM2OEMxOCAyLjMzNDE0IDE3LjkyMTIgMi4yMDY1MyAxNy43OTY0IDIuMTQ0MTJMMTcuMTY5NiAxLjgzMDM5TDE2Ljg1NTkgMS4yMDM2NEwxNi44Mjk2IDEuMTU5MDNDMTYuNzYxNSAxLjA2MDMgMTYuNjQ4NCAxIDE2LjUyNjMgMVoiIGZpbGw9IiNGQzVEMEQiLz4KICAgIDwvZz4KICAgIDxkZWZzPgogICAgICAgIDxjbGlwUGF0aCBpZD0iY2xpcDBfMV83MSI+CiAgICAgICAgICAgIDxyZWN0IHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0id2hpdGUiLz4KICAgICAgICA8L2NsaXBQYXRoPgogICAgPC9kZWZzPgo8L3N2Zz4K">
+          <bpmn:extensionElements>
+            <zeebe:taskDefinition type="io.camunda:idp-unstructured-connector-template:1" retries="3" />
+            <zeebe:ioMapping>
+              <zeebe:input source="=[&#10;  {&#10;    &#34;name&#34;: &#34;employeeName&#34;,&#10;    &#34;prompt&#34;: &#34;The employee&#39;s name in upper case, given name then family name, without titles or middle names. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;employerName&#34;,&#10;    &#34;prompt&#34;: &#34;The employer&#39;s legal name in upper case, without legal-form suffixes such as LTD, GMBH or INC. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;payPeriodStart&#34;,&#10;    &#34;prompt&#34;: &#34;First day of the pay period as YYYY-MM-DD. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;payPeriodEnd&#34;,&#10;    &#34;prompt&#34;: &#34;Last day of the pay period as YYYY-MM-DD. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;payDate&#34;,&#10;    &#34;prompt&#34;: &#34;The date the salary was paid as YYYY-MM-DD. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;grossPay&#34;,&#10;    &#34;prompt&#34;: &#34;Gross pay for this period as a plain number, without currency symbol or thousands separator. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;netPay&#34;,&#10;    &#34;prompt&#34;: &#34;Net pay (take-home pay) for this period as a plain number, without currency symbol or thousands separator. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;currency&#34;,&#10;    &#34;prompt&#34;: &#34;The currency as an ISO 4217 code. null if not present.&#34;&#10;  }&#10;]" target="input.taxonomyItems" />
+              <zeebe:input source="={&#10;  &#34;modelId&#34;: &#34;anthropic/claude-haiku-4.5&#34;,&#10;  &#34;temperature&#34;: 0&#10;}" target="input.converseData" />
+              <zeebe:input source="=document" target="input.document" />
+              <zeebe:input source="multimodal" target="extractor.type" />
+              <zeebe:input source="openAi" target="ai.type" />
+              <zeebe:input source="=camunda.secrets.CAMUNDA_PROVIDED_LLM_API_ENDPOINT" target="ai.openAiEndpoint" />
+              <zeebe:input source="={&#34;Authorization&#34;: &#34;Bearer &#34; + camunda.secrets.CAMUNDA_PROVIDED_LLM_API_KEY}" target="ai.openAiHeaders" />
+            </zeebe:ioMapping>
+            <zeebe:taskHeaders>
+              <zeebe:header key="elementTemplateVersion" value="3" />
+              <zeebe:header key="elementTemplateId" value="io.camunda.connector.IdpUnstructuredExtractionOutBoundTemplate.v1" />
+              <zeebe:header key="resultVariable" value="extraction" />
+              <zeebe:header key="resultExpression" />
+              <zeebe:header key="errorExpression" value="=if error = null then null else bpmnError(&#34;IDP_FAILED&#34;, error.message)" />
+              <zeebe:header key="retryBackoff" value="PT30S" />
+              <zeebe:header key="jobTimeout" />
+            </zeebe:taskHeaders>
+          </bpmn:extensionElements>
+          <bpmn:incoming>SequenceFlow_PayStub</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_PayStubExtracted</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:serviceTask id="Task_ExtractBankStatement" name="Extract bank statement" zeebe:modelerTemplate="idp-unstructured-extraction-connector-4531591a-8af9-42e5-be26-b6326028deab" zeebe:modelerTemplateVersion="3" zeebe:modelerTemplateIcon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8xXzcxKSI+CiAgICAgICAgPGcgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ij4KICAgICAgICAgICAgPHBhdGggZD0iTTE5LjE3ODkgMEgwVjE5LjE3ODlIMTkuMTc4OVYwWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4wMSIvPgogICAgICAgIDwvZz4KICAgICAgICA8cGF0aCBkPSJNMTAuMTg3OSA4Ljk5MDFWNS4zOTQwN0g1LjM5MzE4VjEzLjc4NDhIMTMuNzgzOVY4Ljk5MDFIMTAuMTg3OVpNNi41OTE4NiA2LjU5Mjc0SDguOTg5MjFWOC45OTAxSDYuNTkxODZWNi41OTI3NFpNOC45ODkyMSAxMi41ODYxSDYuNTkxODZWMTAuMTg4OEg4Ljk4OTIxVjEyLjU4NjFaTTEyLjU4NTIgMTIuNTg2MUgxMC4xODc5VjEwLjE4ODhIMTIuNTg1MlYxMi41ODYxWiIgZmlsbD0iI0ZDNUQwRCIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNS41ODE5IDE2Ljc4MTVIMy41OTUxNkMzLjI3NzM3IDE2Ljc4MTEgMi45NzI2OSAxNi42NTQ3IDIuNzQ3OTcgMTYuNDNDMi41MjMyNiAxNi4yMDUzIDIuMzk2ODUgMTUuOTAwNiAyLjM5NjQ4IDE1LjU4MjhWMy41OTYwNUMyLjM5Njg1IDMuMjc4MjUgMi41MjMyNiAyLjk3MzU3IDIuNzQ3OTcgMi43NDg4NkMyLjk3MjY5IDIuNTI0MTQgMy4yNzczNyAyLjM5NzczIDMuNTk1MTYgMi4zOTczN0g5LjU4ODU1VjMuNTk2MDVIMy41OTUxNlYxNS41ODI4SDE1LjU4MTlWOS41ODk0NEgxNi43ODA2VjE1LjU4MjhDMTYuNzgwMyAxNS45MDA2IDE2LjY1MzkgMTYuMjA1MyAxNi40MjkxIDE2LjQzQzE2LjIwNDQgMTYuNjU0NyAxNS44OTk3IDE2Ljc4MTEgMTUuNTgxOSAxNi43ODE1WiIgZmlsbD0iIzE2MTYxNiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNi41MjYzIDUuMDUyNjNDMTYuMzg2OCA1LjA1MjYzIDE2LjI1OTIgNS4xMzE0NyAxNi4xOTY4IDUuMjU2MjZMMTUuODgzNCA1Ljg4MzAyTDE1LjI1NjMgNi4xOTY3NkMxNS4xMzE1IDYuMjU5MTcgMTUuMDUyNiA2LjM4Njc2IDE1LjA1MjYgNi41MjYzMkMxNS4wNTI2IDYuNjY1ODcgMTUuMTMxNSA2Ljc5MzQ2IDE1LjI1NjMgNi44NTU4N0wxNS44ODM0IDcuMTY5MjVMMTYuMTk2OCA3Ljc5NjM3QzE2LjI1OTIgNy45MjExNiAxNi4zODY4IDggMTYuNTI2MyA4QzE2LjY2NTkgOCAxNi43OTM1IDcuOTIxMTYgMTYuODU1OSA3Ljc5NjM3TDE3LjE2OTYgNy4xNjkyNUwxNy43OTY0IDYuODU1ODdDMTcuOTIxMiA2Ljc5MzQ2IDE4IDYuNjY1ODcgMTggNi41MjYzMkMxOCA2LjM4Njc2IDE3LjkyMTIgNi4yNTkxNyAxNy43OTY0IDYuMTk2NzZMMTcuMTY5NiA1Ljg4MzAyTDE2Ljg1NTkgNS4yNTYyNkwxNi44Mjk2IDUuMjExNjRDMTYuNzYxNSA1LjExMjk0IDE2LjY0ODQgNS4wNTI2MyAxNi41MjYzIDUuMDUyNjNaTTEzLjAyNjMgMi4yODk0N0MxMi44ODY4IDIuMjg5NDcgMTIuNzU5MiAyLjM2ODMgMTIuNjk2OCAyLjQ5MzExTDEyLjE5OTIgMy40ODgyOEwxMS4yMDM2IDMuOTg2MjRDMTEuMDc4OCA0LjA0ODY1IDExIDQuMTc2MjMgMTEgNC4zMTU3OUMxMSA0LjQ1NTM1IDExLjA3ODggNC41ODI5MyAxMS4yMDM2IDQuNjQ1MzRMMTIuMTk5MiA1LjE0MjkzTDEyLjY5NjggNi4xMzg0OEMxMi43NTkyIDYuMjYzMjYgMTIuODg2OCA2LjM0MjExIDEzLjAyNjMgNi4zNDIxMUMxMy4xNjU5IDYuMzQyMTEgMTMuMjkzNSA2LjI2MzI2IDEzLjM1NTkgNi4xMzg0OEwxMy44NTM4IDUuMTQyOTNMMTQuODQ5IDQuNjQ1MzRDMTQuOTczOCA0LjU4MjkzIDE1LjA1MjYgNC40NTUzNSAxNS4wNTI2IDQuMzE1NzlDMTUuMDUyNiA0LjE3NjIzIDE0Ljk3MzggNC4wNDg2NSAxNC44NDkgMy45ODYyNEwxMy44NTM4IDMuNDg4MjhMMTMuMzU1OSAyLjQ5MzExTDEzLjMyOTYgMi40NDg1QzEzLjI2MTUgMi4zNDk3NyAxMy4xNDg0IDIuMjg5NDcgMTMuMDI2MyAyLjI4OTQ3Wk0xNi41MjYzIDFDMTYuMzg2OCAxIDE2LjI1OTIgMS4wNzg4MiAxNi4xOTY4IDEuMjAzNjRMMTUuODgzNCAxLjgzMDM5TDE1LjI1NjMgMi4xNDQxMkMxNS4xMzE1IDIuMjA2NTMgMTUuMDUyNiAyLjMzNDE0IDE1LjA1MjYgMi40NzM2OEMxNS4wNTI2IDIuNjEzMjMgMTUuMTMxNSAyLjc0MDg0IDE1LjI1NjMgMi44MDMyNUwxNS44ODM0IDMuMTE2NjJMMTYuMTk2OCAzLjc0MzczQzE2LjI1OTIgMy44Njg1MyAxNi4zODY4IDMuOTQ3MzcgMTYuNTI2MyAzLjk0NzM3QzE2LjY2NTkgMy45NDczNyAxNi43OTM1IDMuODY4NTMgMTYuODU1OSAzLjc0MzczTDE3LjE2OTYgMy4xMTY2MkwxNy43OTY0IDIuODAzMjVDMTcuOTIxMiAyLjc0MDg0IDE4IDIuNjEzMjMgMTggMi40NzM2OEMxOCAyLjMzNDE0IDE3LjkyMTIgMi4yMDY1MyAxNy43OTY0IDIuMTQ0MTJMMTcuMTY5NiAxLjgzMDM5TDE2Ljg1NTkgMS4yMDM2NEwxNi44Mjk2IDEuMTU5MDNDMTYuNzYxNSAxLjA2MDMgMTYuNjQ4NCAxIDE2LjUyNjMgMVoiIGZpbGw9IiNGQzVEMEQiLz4KICAgIDwvZz4KICAgIDxkZWZzPgogICAgICAgIDxjbGlwUGF0aCBpZD0iY2xpcDBfMV83MSI+CiAgICAgICAgICAgIDxyZWN0IHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0id2hpdGUiLz4KICAgICAgICA8L2NsaXBQYXRoPgogICAgPC9kZWZzPgo8L3N2Zz4K">
+          <bpmn:extensionElements>
+            <zeebe:taskDefinition type="io.camunda:idp-unstructured-connector-template:1" retries="3" />
+            <zeebe:ioMapping>
+              <zeebe:input source="=[&#10;  {&#10;    &#34;name&#34;: &#34;accountHolderName&#34;,&#10;    &#34;prompt&#34;: &#34;The account holder&#39;s name in upper case, given name then family name, without titles or middle names. If there are several holders, the first one. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;bankName&#34;,&#10;    &#34;prompt&#34;: &#34;The bank&#39;s name. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;statementPeriodStart&#34;,&#10;    &#34;prompt&#34;: &#34;First day of the statement period as YYYY-MM-DD. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;statementPeriodEnd&#34;,&#10;    &#34;prompt&#34;: &#34;Last day of the statement period as YYYY-MM-DD. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;closingBalance&#34;,&#10;    &#34;prompt&#34;: &#34;The closing balance as a plain number, negative if overdrawn, without currency symbol or thousands separator. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;currency&#34;,&#10;    &#34;prompt&#34;: &#34;The currency as an ISO 4217 code. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;salaryDeposits&#34;,&#10;    &#34;prompt&#34;: &#34;A JSON array of incoming salary or wage payments from an employer, each as an object with date (YYYY-MM-DD), amount (plain number) and payer (the payer&#39;s name in upper case, without legal-form suffixes such as LTD, GMBH or INC). Empty array if there are none.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;returnedPayments&#34;,&#10;    &#34;prompt&#34;: &#34;The number of returned, bounced or unpaid direct debits or cheques in the period, as a number. 0 if there are none.&#34;&#10;  }&#10;]" target="input.taxonomyItems" />
+              <zeebe:input source="={&#10;  &#34;modelId&#34;: &#34;anthropic/claude-haiku-4.5&#34;,&#10;  &#34;temperature&#34;: 0&#10;}" target="input.converseData" />
+              <zeebe:input source="=document" target="input.document" />
+              <zeebe:input source="multimodal" target="extractor.type" />
+              <zeebe:input source="openAi" target="ai.type" />
+              <zeebe:input source="=camunda.secrets.CAMUNDA_PROVIDED_LLM_API_ENDPOINT" target="ai.openAiEndpoint" />
+              <zeebe:input source="={&#34;Authorization&#34;: &#34;Bearer &#34; + camunda.secrets.CAMUNDA_PROVIDED_LLM_API_KEY}" target="ai.openAiHeaders" />
+            </zeebe:ioMapping>
+            <zeebe:taskHeaders>
+              <zeebe:header key="elementTemplateVersion" value="3" />
+              <zeebe:header key="elementTemplateId" value="io.camunda.connector.IdpUnstructuredExtractionOutBoundTemplate.v1" />
+              <zeebe:header key="resultVariable" value="extraction" />
+              <zeebe:header key="resultExpression" />
+              <zeebe:header key="errorExpression" value="=if error = null then null else bpmnError(&#34;IDP_FAILED&#34;, error.message)" />
+              <zeebe:header key="retryBackoff" value="PT30S" />
+              <zeebe:header key="jobTimeout" />
+            </zeebe:taskHeaders>
+          </bpmn:extensionElements>
+          <bpmn:incoming>SequenceFlow_BankStatement</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_BankStatementExtracted</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:serviceTask id="Task_ExtractEmploymentLetter" name="Extract employment letter" zeebe:modelerTemplate="idp-unstructured-extraction-connector-59d67402-938a-44db-abc8-68f27bf8b64d" zeebe:modelerTemplateVersion="3" zeebe:modelerTemplateIcon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8xXzcxKSI+CiAgICAgICAgPGcgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ij4KICAgICAgICAgICAgPHBhdGggZD0iTTE5LjE3ODkgMEgwVjE5LjE3ODlIMTkuMTc4OVYwWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4wMSIvPgogICAgICAgIDwvZz4KICAgICAgICA8cGF0aCBkPSJNMTAuMTg3OSA4Ljk5MDFWNS4zOTQwN0g1LjM5MzE4VjEzLjc4NDhIMTMuNzgzOVY4Ljk5MDFIMTAuMTg3OVpNNi41OTE4NiA2LjU5Mjc0SDguOTg5MjFWOC45OTAxSDYuNTkxODZWNi41OTI3NFpNOC45ODkyMSAxMi41ODYxSDYuNTkxODZWMTAuMTg4OEg4Ljk4OTIxVjEyLjU4NjFaTTEyLjU4NTIgMTIuNTg2MUgxMC4xODc5VjEwLjE4ODhIMTIuNTg1MlYxMi41ODYxWiIgZmlsbD0iI0ZDNUQwRCIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNS41ODE5IDE2Ljc4MTVIMy41OTUxNkMzLjI3NzM3IDE2Ljc4MTEgMi45NzI2OSAxNi42NTQ3IDIuNzQ3OTcgMTYuNDNDMi41MjMyNiAxNi4yMDUzIDIuMzk2ODUgMTUuOTAwNiAyLjM5NjQ4IDE1LjU4MjhWMy41OTYwNUMyLjM5Njg1IDMuMjc4MjUgMi41MjMyNiAyLjk3MzU3IDIuNzQ3OTcgMi43NDg4NkMyLjk3MjY5IDIuNTI0MTQgMy4yNzczNyAyLjM5NzczIDMuNTk1MTYgMi4zOTczN0g5LjU4ODU1VjMuNTk2MDVIMy41OTUxNlYxNS41ODI4SDE1LjU4MTlWOS41ODk0NEgxNi43ODA2VjE1LjU4MjhDMTYuNzgwMyAxNS45MDA2IDE2LjY1MzkgMTYuMjA1MyAxNi40MjkxIDE2LjQzQzE2LjIwNDQgMTYuNjU0NyAxNS44OTk3IDE2Ljc4MTEgMTUuNTgxOSAxNi43ODE1WiIgZmlsbD0iIzE2MTYxNiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNi41MjYzIDUuMDUyNjNDMTYuMzg2OCA1LjA1MjYzIDE2LjI1OTIgNS4xMzE0NyAxNi4xOTY4IDUuMjU2MjZMMTUuODgzNCA1Ljg4MzAyTDE1LjI1NjMgNi4xOTY3NkMxNS4xMzE1IDYuMjU5MTcgMTUuMDUyNiA2LjM4Njc2IDE1LjA1MjYgNi41MjYzMkMxNS4wNTI2IDYuNjY1ODcgMTUuMTMxNSA2Ljc5MzQ2IDE1LjI1NjMgNi44NTU4N0wxNS44ODM0IDcuMTY5MjVMMTYuMTk2OCA3Ljc5NjM3QzE2LjI1OTIgNy45MjExNiAxNi4zODY4IDggMTYuNTI2MyA4QzE2LjY2NTkgOCAxNi43OTM1IDcuOTIxMTYgMTYuODU1OSA3Ljc5NjM3TDE3LjE2OTYgNy4xNjkyNUwxNy43OTY0IDYuODU1ODdDMTcuOTIxMiA2Ljc5MzQ2IDE4IDYuNjY1ODcgMTggNi41MjYzMkMxOCA2LjM4Njc2IDE3LjkyMTIgNi4yNTkxNyAxNy43OTY0IDYuMTk2NzZMMTcuMTY5NiA1Ljg4MzAyTDE2Ljg1NTkgNS4yNTYyNkwxNi44Mjk2IDUuMjExNjRDMTYuNzYxNSA1LjExMjk0IDE2LjY0ODQgNS4wNTI2MyAxNi41MjYzIDUuMDUyNjNaTTEzLjAyNjMgMi4yODk0N0MxMi44ODY4IDIuMjg5NDcgMTIuNzU5MiAyLjM2ODMgMTIuNjk2OCAyLjQ5MzExTDEyLjE5OTIgMy40ODgyOEwxMS4yMDM2IDMuOTg2MjRDMTEuMDc4OCA0LjA0ODY1IDExIDQuMTc2MjMgMTEgNC4zMTU3OUMxMSA0LjQ1NTM1IDExLjA3ODggNC41ODI5MyAxMS4yMDM2IDQuNjQ1MzRMMTIuMTk5MiA1LjE0MjkzTDEyLjY5NjggNi4xMzg0OEMxMi43NTkyIDYuMjYzMjYgMTIuODg2OCA2LjM0MjExIDEzLjAyNjMgNi4zNDIxMUMxMy4xNjU5IDYuMzQyMTEgMTMuMjkzNSA2LjI2MzI2IDEzLjM1NTkgNi4xMzg0OEwxMy44NTM4IDUuMTQyOTNMMTQuODQ5IDQuNjQ1MzRDMTQuOTczOCA0LjU4MjkzIDE1LjA1MjYgNC40NTUzNSAxNS4wNTI2IDQuMzE1NzlDMTUuMDUyNiA0LjE3NjIzIDE0Ljk3MzggNC4wNDg2NSAxNC44NDkgMy45ODYyNEwxMy44NTM4IDMuNDg4MjhMMTMuMzU1OSAyLjQ5MzExTDEzLjMyOTYgMi40NDg1QzEzLjI2MTUgMi4zNDk3NyAxMy4xNDg0IDIuMjg5NDcgMTMuMDI2MyAyLjI4OTQ3Wk0xNi41MjYzIDFDMTYuMzg2OCAxIDE2LjI1OTIgMS4wNzg4MiAxNi4xOTY4IDEuMjAzNjRMMTUuODgzNCAxLjgzMDM5TDE1LjI1NjMgMi4xNDQxMkMxNS4xMzE1IDIuMjA2NTMgMTUuMDUyNiAyLjMzNDE0IDE1LjA1MjYgMi40NzM2OEMxNS4wNTI2IDIuNjEzMjMgMTUuMTMxNSAyLjc0MDg0IDE1LjI1NjMgMi44MDMyNUwxNS44ODM0IDMuMTE2NjJMMTYuMTk2OCAzLjc0MzczQzE2LjI1OTIgMy44Njg1MyAxNi4zODY4IDMuOTQ3MzcgMTYuNTI2MyAzLjk0NzM3QzE2LjY2NTkgMy45NDczNyAxNi43OTM1IDMuODY4NTMgMTYuODU1OSAzLjc0MzczTDE3LjE2OTYgMy4xMTY2MkwxNy43OTY0IDIuODAzMjVDMTcuOTIxMiAyLjc0MDg0IDE4IDIuNjEzMjMgMTggMi40NzM2OEMxOCAyLjMzNDE0IDE3LjkyMTIgMi4yMDY1MyAxNy43OTY0IDIuMTQ0MTJMMTcuMTY5NiAxLjgzMDM5TDE2Ljg1NTkgMS4yMDM2NEwxNi44Mjk2IDEuMTU5MDNDMTYuNzYxNSAxLjA2MDMgMTYuNjQ4NCAxIDE2LjUyNjMgMVoiIGZpbGw9IiNGQzVEMEQiLz4KICAgIDwvZz4KICAgIDxkZWZzPgogICAgICAgIDxjbGlwUGF0aCBpZD0iY2xpcDBfMV83MSI+CiAgICAgICAgICAgIDxyZWN0IHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0id2hpdGUiLz4KICAgICAgICA8L2NsaXBQYXRoPgogICAgPC9kZWZzPgo8L3N2Zz4K">
+          <bpmn:extensionElements>
+            <zeebe:taskDefinition type="io.camunda:idp-unstructured-connector-template:1" retries="3" />
+            <zeebe:ioMapping>
+              <zeebe:input source="=[&#10;  {&#10;    &#34;name&#34;: &#34;employeeName&#34;,&#10;    &#34;prompt&#34;: &#34;The employee&#39;s name in upper case, given name then family name, without titles or middle names. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;employerName&#34;,&#10;    &#34;prompt&#34;: &#34;The employer&#39;s legal name in upper case, without legal-form suffixes such as LTD, GMBH or INC. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;jobTitle&#34;,&#10;    &#34;prompt&#34;: &#34;The employee&#39;s job title. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;employmentStartDate&#34;,&#10;    &#34;prompt&#34;: &#34;The date employment started as YYYY-MM-DD. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;contractType&#34;,&#10;    &#34;prompt&#34;: &#34;One of PERMANENT, FIXED_TERM, CONTRACTOR, OTHER, based on how the letter describes the employment. null if the letter does not say.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;probationEndDate&#34;,&#10;    &#34;prompt&#34;: &#34;The end of the probation period as YYYY-MM-DD, if the letter mentions one. null otherwise.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;annualGrossSalary&#34;,&#10;    &#34;prompt&#34;: &#34;The annual gross salary as a plain number, without currency symbol or thousands separator, if stated. null otherwise.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;letterDate&#34;,&#10;    &#34;prompt&#34;: &#34;The date of the letter as YYYY-MM-DD. null if not present.&#34;&#10;  }&#10;]" target="input.taxonomyItems" />
+              <zeebe:input source="={&#10;  &#34;modelId&#34;: &#34;anthropic/claude-haiku-4.5&#34;,&#10;  &#34;temperature&#34;: 0&#10;}" target="input.converseData" />
+              <zeebe:input source="=document" target="input.document" />
+              <zeebe:input source="multimodal" target="extractor.type" />
+              <zeebe:input source="openAi" target="ai.type" />
+              <zeebe:input source="=camunda.secrets.CAMUNDA_PROVIDED_LLM_API_ENDPOINT" target="ai.openAiEndpoint" />
+              <zeebe:input source="={&#34;Authorization&#34;: &#34;Bearer &#34; + camunda.secrets.CAMUNDA_PROVIDED_LLM_API_KEY}" target="ai.openAiHeaders" />
+            </zeebe:ioMapping>
+            <zeebe:taskHeaders>
+              <zeebe:header key="elementTemplateVersion" value="3" />
+              <zeebe:header key="elementTemplateId" value="io.camunda.connector.IdpUnstructuredExtractionOutBoundTemplate.v1" />
+              <zeebe:header key="resultVariable" value="extraction" />
+              <zeebe:header key="resultExpression" />
+              <zeebe:header key="errorExpression" value="=if error = null then null else bpmnError(&#34;IDP_FAILED&#34;, error.message)" />
+              <zeebe:header key="retryBackoff" value="PT30S" />
+              <zeebe:header key="jobTimeout" />
+            </zeebe:taskHeaders>
+          </bpmn:extensionElements>
+          <bpmn:incoming>SequenceFlow_EmploymentLetter</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_EmploymentLetterExtracted</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:serviceTask id="Task_ExtractPropertyValuation" name="Extract property valuation" zeebe:modelerTemplate="idp-unstructured-extraction-connector-01bef0d0-f784-4976-8d7a-ad058bd68d33" zeebe:modelerTemplateVersion="3" zeebe:modelerTemplateIcon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICAgIDxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8xXzcxKSI+CiAgICAgICAgPGcgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ij4KICAgICAgICAgICAgPHBhdGggZD0iTTE5LjE3ODkgMEgwVjE5LjE3ODlIMTkuMTc4OVYwWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4wMSIvPgogICAgICAgIDwvZz4KICAgICAgICA8cGF0aCBkPSJNMTAuMTg3OSA4Ljk5MDFWNS4zOTQwN0g1LjM5MzE4VjEzLjc4NDhIMTMuNzgzOVY4Ljk5MDFIMTAuMTg3OVpNNi41OTE4NiA2LjU5Mjc0SDguOTg5MjFWOC45OTAxSDYuNTkxODZWNi41OTI3NFpNOC45ODkyMSAxMi41ODYxSDYuNTkxODZWMTAuMTg4OEg4Ljk4OTIxVjEyLjU4NjFaTTEyLjU4NTIgMTIuNTg2MUgxMC4xODc5VjEwLjE4ODhIMTIuNTg1MlYxMi41ODYxWiIgZmlsbD0iI0ZDNUQwRCIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNS41ODE5IDE2Ljc4MTVIMy41OTUxNkMzLjI3NzM3IDE2Ljc4MTEgMi45NzI2OSAxNi42NTQ3IDIuNzQ3OTcgMTYuNDNDMi41MjMyNiAxNi4yMDUzIDIuMzk2ODUgMTUuOTAwNiAyLjM5NjQ4IDE1LjU4MjhWMy41OTYwNUMyLjM5Njg1IDMuMjc4MjUgMi41MjMyNiAyLjk3MzU3IDIuNzQ3OTcgMi43NDg4NkMyLjk3MjY5IDIuNTI0MTQgMy4yNzczNyAyLjM5NzczIDMuNTk1MTYgMi4zOTczN0g5LjU4ODU1VjMuNTk2MDVIMy41OTUxNlYxNS41ODI4SDE1LjU4MTlWOS41ODk0NEgxNi43ODA2VjE1LjU4MjhDMTYuNzgwMyAxNS45MDA2IDE2LjY1MzkgMTYuMjA1MyAxNi40MjkxIDE2LjQzQzE2LjIwNDQgMTYuNjU0NyAxNS44OTk3IDE2Ljc4MTEgMTUuNTgxOSAxNi43ODE1WiIgZmlsbD0iIzE2MTYxNiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNi41MjYzIDUuMDUyNjNDMTYuMzg2OCA1LjA1MjYzIDE2LjI1OTIgNS4xMzE0NyAxNi4xOTY4IDUuMjU2MjZMMTUuODgzNCA1Ljg4MzAyTDE1LjI1NjMgNi4xOTY3NkMxNS4xMzE1IDYuMjU5MTcgMTUuMDUyNiA2LjM4Njc2IDE1LjA1MjYgNi41MjYzMkMxNS4wNTI2IDYuNjY1ODcgMTUuMTMxNSA2Ljc5MzQ2IDE1LjI1NjMgNi44NTU4N0wxNS44ODM0IDcuMTY5MjVMMTYuMTk2OCA3Ljc5NjM3QzE2LjI1OTIgNy45MjExNiAxNi4zODY4IDggMTYuNTI2MyA4QzE2LjY2NTkgOCAxNi43OTM1IDcuOTIxMTYgMTYuODU1OSA3Ljc5NjM3TDE3LjE2OTYgNy4xNjkyNUwxNy43OTY0IDYuODU1ODdDMTcuOTIxMiA2Ljc5MzQ2IDE4IDYuNjY1ODcgMTggNi41MjYzMkMxOCA2LjM4Njc2IDE3LjkyMTIgNi4yNTkxNyAxNy43OTY0IDYuMTk2NzZMMTcuMTY5NiA1Ljg4MzAyTDE2Ljg1NTkgNS4yNTYyNkwxNi44Mjk2IDUuMjExNjRDMTYuNzYxNSA1LjExMjk0IDE2LjY0ODQgNS4wNTI2MyAxNi41MjYzIDUuMDUyNjNaTTEzLjAyNjMgMi4yODk0N0MxMi44ODY4IDIuMjg5NDcgMTIuNzU5MiAyLjM2ODMgMTIuNjk2OCAyLjQ5MzExTDEyLjE5OTIgMy40ODgyOEwxMS4yMDM2IDMuOTg2MjRDMTEuMDc4OCA0LjA0ODY1IDExIDQuMTc2MjMgMTEgNC4zMTU3OUMxMSA0LjQ1NTM1IDExLjA3ODggNC41ODI5MyAxMS4yMDM2IDQuNjQ1MzRMMTIuMTk5MiA1LjE0MjkzTDEyLjY5NjggNi4xMzg0OEMxMi43NTkyIDYuMjYzMjYgMTIuODg2OCA2LjM0MjExIDEzLjAyNjMgNi4zNDIxMUMxMy4xNjU5IDYuMzQyMTEgMTMuMjkzNSA2LjI2MzI2IDEzLjM1NTkgNi4xMzg0OEwxMy44NTM4IDUuMTQyOTNMMTQuODQ5IDQuNjQ1MzRDMTQuOTczOCA0LjU4MjkzIDE1LjA1MjYgNC40NTUzNSAxNS4wNTI2IDQuMzE1NzlDMTUuMDUyNiA0LjE3NjIzIDE0Ljk3MzggNC4wNDg2NSAxNC44NDkgMy45ODYyNEwxMy44NTM4IDMuNDg4MjhMMTMuMzU1OSAyLjQ5MzExTDEzLjMyOTYgMi40NDg1QzEzLjI2MTUgMi4zNDk3NyAxMy4xNDg0IDIuMjg5NDcgMTMuMDI2MyAyLjI4OTQ3Wk0xNi41MjYzIDFDMTYuMzg2OCAxIDE2LjI1OTIgMS4wNzg4MiAxNi4xOTY4IDEuMjAzNjRMMTUuODgzNCAxLjgzMDM5TDE1LjI1NjMgMi4xNDQxMkMxNS4xMzE1IDIuMjA2NTMgMTUuMDUyNiAyLjMzNDE0IDE1LjA1MjYgMi40NzM2OEMxNS4wNTI2IDIuNjEzMjMgMTUuMTMxNSAyLjc0MDg0IDE1LjI1NjMgMi44MDMyNUwxNS44ODM0IDMuMTE2NjJMMTYuMTk2OCAzLjc0MzczQzE2LjI1OTIgMy44Njg1MyAxNi4zODY4IDMuOTQ3MzcgMTYuNTI2MyAzLjk0NzM3QzE2LjY2NTkgMy45NDczNyAxNi43OTM1IDMuODY4NTMgMTYuODU1OSAzLjc0MzczTDE3LjE2OTYgMy4xMTY2MkwxNy43OTY0IDIuODAzMjVDMTcuOTIxMiAyLjc0MDg0IDE4IDIuNjEzMjMgMTggMi40NzM2OEMxOCAyLjMzNDE0IDE3LjkyMTIgMi4yMDY1MyAxNy43OTY0IDIuMTQ0MTJMMTcuMTY5NiAxLjgzMDM5TDE2Ljg1NTkgMS4yMDM2NEwxNi44Mjk2IDEuMTU5MDNDMTYuNzYxNSAxLjA2MDMgMTYuNjQ4NCAxIDE2LjUyNjMgMVoiIGZpbGw9IiNGQzVEMEQiLz4KICAgIDwvZz4KICAgIDxkZWZzPgogICAgICAgIDxjbGlwUGF0aCBpZD0iY2xpcDBfMV83MSI+CiAgICAgICAgICAgIDxyZWN0IHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0id2hpdGUiLz4KICAgICAgICA8L2NsaXBQYXRoPgogICAgPC9kZWZzPgo8L3N2Zz4K">
+          <bpmn:extensionElements>
+            <zeebe:taskDefinition type="io.camunda:idp-unstructured-connector-template:1" retries="3" />
+            <zeebe:ioMapping>
+              <zeebe:input source="=[&#10;  {&#10;    &#34;name&#34;: &#34;propertyAddress&#34;,&#10;    &#34;prompt&#34;: &#34;The full address of the valued property on one line. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;propertyPostcode&#34;,&#10;    &#34;prompt&#34;: &#34;The postcode or ZIP code of the valued property, in upper case without spaces. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;valuationDate&#34;,&#10;    &#34;prompt&#34;: &#34;The date of the valuation as YYYY-MM-DD. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;marketValue&#34;,&#10;    &#34;prompt&#34;: &#34;The market value the valuer gives, as a plain number without currency symbol or thousands separator. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;currency&#34;,&#10;    &#34;prompt&#34;: &#34;The currency as an ISO 4217 code. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;valuerName&#34;,&#10;    &#34;prompt&#34;: &#34;The name of the valuer or valuation firm. null if not present.&#34;&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;materialConcerns&#34;,&#10;    &#34;prompt&#34;: &#34;A one-sentence summary of any defects, risks or conditions the valuer says affect the value or lending, for example structural issues, flood risk or a short lease. null if the report mentions none.&#34;&#10;  }&#10;]" target="input.taxonomyItems" />
+              <zeebe:input source="={&#10;  &#34;modelId&#34;: &#34;anthropic/claude-haiku-4.5&#34;,&#10;  &#34;temperature&#34;: 0&#10;}" target="input.converseData" />
+              <zeebe:input source="=document" target="input.document" />
+              <zeebe:input source="multimodal" target="extractor.type" />
+              <zeebe:input source="openAi" target="ai.type" />
+              <zeebe:input source="=camunda.secrets.CAMUNDA_PROVIDED_LLM_API_ENDPOINT" target="ai.openAiEndpoint" />
+              <zeebe:input source="={&#34;Authorization&#34;: &#34;Bearer &#34; + camunda.secrets.CAMUNDA_PROVIDED_LLM_API_KEY}" target="ai.openAiHeaders" />
+            </zeebe:ioMapping>
+            <zeebe:taskHeaders>
+              <zeebe:header key="elementTemplateVersion" value="3" />
+              <zeebe:header key="elementTemplateId" value="io.camunda.connector.IdpUnstructuredExtractionOutBoundTemplate.v1" />
+              <zeebe:header key="resultVariable" value="extraction" />
+              <zeebe:header key="resultExpression" />
+              <zeebe:header key="errorExpression" value="=if error = null then null else bpmnError(&#34;IDP_FAILED&#34;, error.message)" />
+              <zeebe:header key="retryBackoff" value="PT30S" />
+              <zeebe:header key="jobTimeout" />
+            </zeebe:taskHeaders>
+          </bpmn:extensionElements>
+          <bpmn:incoming>SequenceFlow_PropertyValuation</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_PropertyValuationExtracted</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:exclusiveGateway id="Gateway_DocumentDataExtracted">
+          <bpmn:incoming>SequenceFlow_OtherDocument</bpmn:incoming>
+          <bpmn:incoming>SequenceFlow_IdentityDocumentExtracted</bpmn:incoming>
+          <bpmn:incoming>SequenceFlow_PayStubExtracted</bpmn:incoming>
+          <bpmn:incoming>SequenceFlow_BankStatementExtracted</bpmn:incoming>
+          <bpmn:incoming>SequenceFlow_EmploymentLetterExtracted</bpmn:incoming>
+          <bpmn:incoming>SequenceFlow_PropertyValuationExtracted</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_DocumentDataExtracted</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:sequenceFlow id="SequenceFlow_OtherDocument" name="Other" sourceRef="Gateway_DocumentType" targetRef="Gateway_DocumentDataExtracted" />
+        <bpmn:sequenceFlow id="SequenceFlow_DocumentDataExtracted" sourceRef="Gateway_DocumentDataExtracted" targetRef="EndEvent_DocumentDataExtracted" />
+        <bpmn:sequenceFlow id="SequenceFlow_IdentityDocument" name="Identity document" sourceRef="Gateway_DocumentType" targetRef="Task_ExtractIdentityDocument">
+          <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=documentType = "ID"</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="SequenceFlow_IdentityDocumentExtracted" sourceRef="Task_ExtractIdentityDocument" targetRef="Gateway_DocumentDataExtracted" />
+        <bpmn:sequenceFlow id="SequenceFlow_PayStub" name="Pay stub" sourceRef="Gateway_DocumentType" targetRef="Task_ExtractPayStub">
+          <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=documentType = "PAY_STUB"</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="SequenceFlow_PayStubExtracted" sourceRef="Task_ExtractPayStub" targetRef="Gateway_DocumentDataExtracted" />
+        <bpmn:sequenceFlow id="SequenceFlow_BankStatement" name="Bank statement" sourceRef="Gateway_DocumentType" targetRef="Task_ExtractBankStatement">
+          <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=documentType = "BANK_STATEMENT"</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="SequenceFlow_BankStatementExtracted" sourceRef="Task_ExtractBankStatement" targetRef="Gateway_DocumentDataExtracted" />
+        <bpmn:sequenceFlow id="SequenceFlow_EmploymentLetter" name="Employment letter" sourceRef="Gateway_DocumentType" targetRef="Task_ExtractEmploymentLetter">
+          <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=documentType = "EMPLOYMENT_LETTER"</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="SequenceFlow_EmploymentLetterExtracted" sourceRef="Task_ExtractEmploymentLetter" targetRef="Gateway_DocumentDataExtracted" />
+        <bpmn:sequenceFlow id="SequenceFlow_PropertyValuation" name="Property valuation" sourceRef="Gateway_DocumentType" targetRef="Task_ExtractPropertyValuation">
+          <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=documentType = "PROPERTY_VALUATION"</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="SequenceFlow_PropertyValuationExtracted" sourceRef="Task_ExtractPropertyValuation" targetRef="Gateway_DocumentDataExtracted" />
+        <bpmn:startEvent id="StartEvent_ExtractionStarted" name="Extraction started">
+          <bpmn:outgoing>SequenceFlow_ExtractionStarted</bpmn:outgoing>
+        </bpmn:startEvent>
+        <bpmn:endEvent id="EndEvent_DocumentDataExtracted" name="Document data extracted">
+          <bpmn:incoming>SequenceFlow_DocumentDataExtracted</bpmn:incoming>
+        </bpmn:endEvent>
+        <bpmn:sequenceFlow id="SequenceFlow_ExtractionStarted" sourceRef="StartEvent_ExtractionStarted" targetRef="Gateway_DocumentType" />
+      </bpmn:subProcess>
+      <bpmn:boundaryEvent id="BoundaryEvent_ExtractionFailed" name="Extraction failed" attachedToRef="Task_ExtractDocumentData">
+        <bpmn:outgoing>SequenceFlow_ExtractionFailed</bpmn:outgoing>
+        <bpmn:errorEventDefinition id="BoundaryEvent_ExtractionFailed_definition" errorRef="Error_IdpFailed" />
+      </bpmn:boundaryEvent>
+      <bpmn:exclusiveGateway id="Gateway_DocumentHandled">
+        <bpmn:incoming>SequenceFlow_ToDocumentHandled</bpmn:incoming>
+        <bpmn:incoming>SequenceFlow_ExtractionFailed</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_DocumentProcessed</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sequenceFlow id="SequenceFlow_ToDocumentHandled" sourceRef="Task_ExtractDocumentData" targetRef="Gateway_DocumentHandled" />
+      <bpmn:sequenceFlow id="SequenceFlow_ExtractionFailed" sourceRef="BoundaryEvent_ExtractionFailed" targetRef="Gateway_DocumentHandled" />
+      <bpmn:sequenceFlow id="SequenceFlow_DocumentProcessed" sourceRef="Gateway_DocumentHandled" targetRef="EndEvent_DocumentProcessed" />
+      <bpmn:textAnnotation id="TextAnnotation_TypeCertain">
+        <bpmn:text>No when the model is not confident (LOW), returns UNCLASSIFIED, or classification failed. A person then picks the type.</bpmn:text>
+      </bpmn:textAnnotation>
+      <bpmn:association id="Association_TypeCertain" associationDirection="None" sourceRef="Gateway_DocumentTypeCertain" targetRef="TextAnnotation_TypeCertain" />
+    </bpmn:subProcess>
+    <bpmn:scriptTask id="Task_CollectProcessedDocuments" name="Collect processed documents">
+      <bpmn:extensionElements>
+        <zeebe:script expression="=concatenate(if allDocuments = null then [] else allDocuments, processedDocuments)" resultVariable="allDocuments" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_ToCollectProcessedDocuments</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToCheckDocumentsComplete</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:businessRuleTask id="Task_CheckDocumentsComplete" name="Check documents complete">
+      <bpmn:extensionElements>
+        <zeebe:calledDecision decisionId="check-documents-complete" resultVariable="missingDocuments" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_ToCheckDocumentsComplete</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToPackageComplete</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="Gateway_PackageComplete" name="Package complete?" default="SequenceFlow_PackageComplete">
+      <bpmn:incoming>SequenceFlow_ToPackageComplete</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_PackageComplete</bpmn:outgoing>
+      <bpmn:outgoing>SequenceFlow_PackageIncomplete</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:scriptTask id="Task_CompareDocuments" name="Compare documents">
+      <bpmn:extensionElements>
+        <zeebe:script expression="={&#10;  refDate: if checkDate = null then today() else date(checkDate),&#10;  first: function(t) (allDocuments[documentType = t])[-1].fields,&#10;  id: first(&#34;ID&#34;),&#10;  pay: (sort(allDocuments[documentType = &#34;PAY_STUB&#34;].fields,&#10;             function(a, b) a.payDate &#62; b.payDate))[1],&#10;  bank: first(&#34;BANK_STATEMENT&#34;),&#10;  job: first(&#34;EMPLOYMENT_LETTER&#34;),&#10;  val: first(&#34;PROPERTY_VALUATION&#34;),&#10;  salaryFromEmployer: (bank.salaryDeposits[upper case(payer) = upper case(pay.employerName)])[1].amount,&#10;  applicantUpper: upper case(applicantName),&#10;&#10;  result: {&#10;    missingFields: [&#10;      if id.fullName = null then &#34;ID: name&#34; else null,&#10;      if id.expiryDate = null then &#34;ID: expiry date&#34; else null,&#10;      if pay.netPay = null then &#34;Pay stub: net pay&#34; else null,&#10;      if pay.payDate = null then &#34;Pay stub: pay date&#34; else null,&#10;      if bank.accountHolderName = null then &#34;Bank statement: account holder&#34; else null,&#10;      if job.employerName = null then &#34;Employment letter: employer&#34; else null,&#10;      if val.marketValue = null then &#34;Valuation: market value&#34; else null&#10;    ][item != null],&#10;&#10;    namesMatch: id.fullName = pay.employeeName&#10;      and id.fullName = bank.accountHolderName&#10;      and id.fullName = job.employeeName,&#10;    applicantMatchesId: contains(applicantUpper, id.fullName) or contains(id.fullName, applicantUpper),&#10;    idValid: id.expiryDate != null and date(id.expiryDate) &#62; refDate,&#10;    payStubRecent: pay.payDate != null and date(pay.payDate) &#62;= refDate - duration(&#34;P60D&#34;),&#10;    salaryFound: salaryFromEmployer != null,&#10;    incomeMatchesDeposit: salaryFromEmployer != null and pay.netPay != null&#10;      and abs(salaryFromEmployer - pay.netPay) &#60;= pay.netPay * 0.05,&#10;    employerMatches: pay.employerName = job.employerName,&#10;    permanentEmployment: job.contractType = &#34;PERMANENT&#34;,&#10;    probationOver: job.probationEndDate = null or date(job.probationEndDate) &#60; refDate,&#10;    noReturnedPayments: bank.returnedPayments = null or bank.returnedPayments = 0,&#10;    propertyMatches: val.propertyPostcode = upper case(replace(propertyPostcode, &#34; &#34;, &#34;&#34;)),&#10;    loanToValue: if val.marketValue = null or val.marketValue = 0 then null else loanAmount / val.marketValue,&#10;    valuationConcerns: val.materialConcerns&#10;  }&#10;}.result" resultVariable="checks" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_PackageComplete</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToFindApplicationIssues</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:businessRuleTask id="Task_FindApplicationIssues" name="Find application issues">
+      <bpmn:extensionElements>
+        <zeebe:calledDecision decisionId="find-application-issues" resultVariable="issues" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_ToFindApplicationIssues</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToIssuesFound</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="Gateway_IssuesFound" name="Issues found?" default="SequenceFlow_NoIssues">
+      <bpmn:incoming>SequenceFlow_ToIssuesFound</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_NoIssues</bpmn:outgoing>
+      <bpmn:outgoing>SequenceFlow_IssuesFound</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_ReviewApplication" name="Review application">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="review-application" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_IssuesFound</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToReviewDecision</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ReviewDecision" name="Review decision?">
+      <bpmn:incoming>SequenceFlow_ToReviewDecision</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_Approved</bpmn:outgoing>
+      <bpmn:outgoing>SequenceFlow_Rejected</bpmn:outgoing>
+      <bpmn:outgoing>SequenceFlow_DocumentsRequested</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_ReadyForUnderwriting">
+      <bpmn:incoming>SequenceFlow_NoIssues</bpmn:incoming>
+      <bpmn:incoming>SequenceFlow_Approved</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToHandOverToUnderwriting</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_HandOverToUnderwriting" name="Hand over to underwriting">
+      <bpmn:incoming>SequenceFlow_ToHandOverToUnderwriting</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToReadyForUnderwriting</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_ReadyForUnderwriting" name="Ready for underwriting">
+      <bpmn:incoming>SequenceFlow_ToReadyForUnderwriting</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_ApplicationRejected" name="Application rejected">
+      <bpmn:incoming>SequenceFlow_Rejected</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_DocumentsRequested">
+      <bpmn:incoming>SequenceFlow_PackageIncomplete</bpmn:incoming>
+      <bpmn:incoming>SequenceFlow_DocumentsRequested</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_ToRequestMissingDocuments</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_RequestMissingDocuments" name="Request missing documents">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="request-missing-documents" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>SequenceFlow_ToRequestMissingDocuments</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_NewDocumentsUploaded</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="SequenceFlow_ApplicationReceived" sourceRef="StartEvent_ApplicationReceived" targetRef="Gateway_DocumentsReceived" />
+    <bpmn:sequenceFlow id="SequenceFlow_ToReadEachDocument" sourceRef="Gateway_DocumentsReceived" targetRef="Task_ReadEachDocument" />
+    <bpmn:sequenceFlow id="SequenceFlow_ToCollectProcessedDocuments" sourceRef="Task_ReadEachDocument" targetRef="Task_CollectProcessedDocuments" />
+    <bpmn:sequenceFlow id="SequenceFlow_ToCheckDocumentsComplete" sourceRef="Task_CollectProcessedDocuments" targetRef="Task_CheckDocumentsComplete" />
+    <bpmn:sequenceFlow id="SequenceFlow_ToPackageComplete" sourceRef="Task_CheckDocumentsComplete" targetRef="Gateway_PackageComplete" />
+    <bpmn:sequenceFlow id="SequenceFlow_PackageComplete" name="Yes" sourceRef="Gateway_PackageComplete" targetRef="Task_CompareDocuments" />
+    <bpmn:sequenceFlow id="SequenceFlow_PackageIncomplete" name="No" sourceRef="Gateway_PackageComplete" targetRef="Gateway_DocumentsRequested">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=count(if missingDocuments = null then [] else missingDocuments) &gt; 0</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="SequenceFlow_ToRequestMissingDocuments" sourceRef="Gateway_DocumentsRequested" targetRef="Task_RequestMissingDocuments" />
+    <bpmn:sequenceFlow id="SequenceFlow_NewDocumentsUploaded" sourceRef="Task_RequestMissingDocuments" targetRef="Gateway_DocumentsReceived" />
+    <bpmn:sequenceFlow id="SequenceFlow_ToFindApplicationIssues" sourceRef="Task_CompareDocuments" targetRef="Task_FindApplicationIssues" />
+    <bpmn:sequenceFlow id="SequenceFlow_ToIssuesFound" sourceRef="Task_FindApplicationIssues" targetRef="Gateway_IssuesFound" />
+    <bpmn:sequenceFlow id="SequenceFlow_NoIssues" name="No" sourceRef="Gateway_IssuesFound" targetRef="Gateway_ReadyForUnderwriting" />
+    <bpmn:sequenceFlow id="SequenceFlow_IssuesFound" name="Yes" sourceRef="Gateway_IssuesFound" targetRef="Task_ReviewApplication">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=count(if issues = null then [] else issues) &gt; 0</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="SequenceFlow_ToReviewDecision" sourceRef="Task_ReviewApplication" targetRef="Gateway_ReviewDecision" />
+    <bpmn:sequenceFlow id="SequenceFlow_Approved" name="Approve" sourceRef="Gateway_ReviewDecision" targetRef="Gateway_ReadyForUnderwriting">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=reviewDecision = "APPROVE"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="SequenceFlow_Rejected" name="Reject" sourceRef="Gateway_ReviewDecision" targetRef="EndEvent_ApplicationRejected">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=reviewDecision = "REJECT"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="SequenceFlow_DocumentsRequested" name="Request documents" sourceRef="Gateway_ReviewDecision" targetRef="Gateway_DocumentsRequested">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=reviewDecision = "REQUEST_DOCUMENTS"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="SequenceFlow_ToHandOverToUnderwriting" sourceRef="Gateway_ReadyForUnderwriting" targetRef="Task_HandOverToUnderwriting" />
+    <bpmn:sequenceFlow id="SequenceFlow_ToReadyForUnderwriting" sourceRef="Task_HandOverToUnderwriting" targetRef="EndEvent_ReadyForUnderwriting" />
+    <bpmn:textAnnotation id="TextAnnotation_ProcessPurpose">
+      <bpmn:text>Starts when an applicant submits a mortgage application with its documents. IDP classifies and reads each document, and rules check that the package is complete and consistent. Clean applications go to underwriting; a reviewer handles the rest.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_ProcessPurpose" associationDirection="None" sourceRef="StartEvent_ApplicationReceived" targetRef="TextAnnotation_ProcessPurpose" />
+    <bpmn:textAnnotation id="TextAnnotation_PackageComplete">
+      <bpmn:text>A COLLECT decision returns null when no rule matches, so the condition treats null as an empty list.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_PackageComplete" associationDirection="None" sourceRef="Gateway_PackageComplete" targetRef="TextAnnotation_PackageComplete" />
+  </bpmn:process>
+  <bpmn:error id="Error_IdpFailed" name="IDP failed" errorCode="IDP_FAILED" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="MortgageApplicationDocumentCheckProcess">
+      <bpmndi:BPMNShape id="StartEvent_ApplicationReceived_di" bpmnElement="StartEvent_ApplicationReceived">
+        <dc:Bounds x="77" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="43" y="345" width="103" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DocumentsReceived_di" bpmnElement="Gateway_DocumentsReceived" isMarkerVisible="true">
+        <dc:Bounds x="155" y="295" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReadEachDocument_di" bpmnElement="Task_ReadEachDocument" isExpanded="true">
+        <dc:Bounds x="255" y="40" width="1215" height="590" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_DocumentReceived_di" bpmnElement="StartEvent_DocumentReceived">
+        <dc:Bounds x="287" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="279" y="345" width="51" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ClassifyDocument_di" bpmnElement="Task_ClassifyDocument">
+        <dc:Bounds x="365" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DocumentTypeCertain_di" bpmnElement="Gateway_DocumentTypeCertain" isMarkerVisible="true">
+        <dc:Bounds x="515" y="295" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="506" y="273" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConfirmDocumentType_di" bpmnElement="Task_ConfirmDocumentType">
+        <dc:Bounds x="605" y="380" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DocumentTypeKnown_di" bpmnElement="Gateway_DocumentTypeKnown" isMarkerVisible="true">
+        <dc:Bounds x="755" y="295" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_DocumentProcessed_di" bpmnElement="EndEvent_DocumentProcessed">
+        <dc:Bounds x="1412" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TypeConfirmationNeeded_di" bpmnElement="Gateway_TypeConfirmationNeeded" isMarkerVisible="true">
+        <dc:Bounds x="515" y="395" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExtractDocumentData_di" bpmnElement="Task_ExtractDocumentData" isExpanded="true">
+        <dc:Bounds x="850" y="80" width="450" height="490" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DocumentType_di" bpmnElement="Gateway_DocumentType" isMarkerVisible="true">
+        <dc:Bounds x="935" y="295" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="988" y="327" width="48" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExtractIdentityDocument_di" bpmnElement="Task_ExtractIdentityDocument">
+        <dc:Bounds x="1040" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExtractPayStub_di" bpmnElement="Task_ExtractPayStub">
+        <dc:Bounds x="1040" y="190" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExtractBankStatement_di" bpmnElement="Task_ExtractBankStatement">
+        <dc:Bounds x="1040" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExtractEmploymentLetter_di" bpmnElement="Task_ExtractEmploymentLetter">
+        <dc:Bounds x="1040" y="370" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExtractPropertyValuation_di" bpmnElement="Task_ExtractPropertyValuation">
+        <dc:Bounds x="1040" y="460" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DocumentDataExtracted_di" bpmnElement="Gateway_DocumentDataExtracted" isMarkerVisible="true">
+        <dc:Bounds x="1180" y="295" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_ExtractionStarted_di" bpmnElement="StartEvent_ExtractionStarted">
+        <dc:Bounds x="872" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_DocumentDataExtracted_di" bpmnElement="EndEvent_DocumentDataExtracted">
+        <dc:Bounds x="1242" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_OtherDocument_di" bpmnElement="SequenceFlow_OtherDocument">
+        <di:waypoint x="960" y="345" />
+        <di:waypoint x="960" y="550" />
+        <di:waypoint x="1205" y="550" />
+        <di:waypoint x="1205" y="345" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1075" y="553" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_DocumentDataExtracted_di" bpmnElement="SequenceFlow_DocumentDataExtracted">
+        <di:waypoint x="1230" y="320" />
+        <di:waypoint x="1242" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_IdentityDocument_di" bpmnElement="SequenceFlow_IdentityDocument">
+        <di:waypoint x="960" y="295" />
+        <di:waypoint x="960" y="140" />
+        <di:waypoint x="1040" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="972" y="110" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_IdentityDocumentExtracted_di" bpmnElement="SequenceFlow_IdentityDocumentExtracted">
+        <di:waypoint x="1140" y="140" />
+        <di:waypoint x="1205" y="140" />
+        <di:waypoint x="1205" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_PayStub_di" bpmnElement="SequenceFlow_PayStub">
+        <di:waypoint x="960" y="295" />
+        <di:waypoint x="960" y="230" />
+        <di:waypoint x="1040" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="972" y="200" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_PayStubExtracted_di" bpmnElement="SequenceFlow_PayStubExtracted">
+        <di:waypoint x="1140" y="230" />
+        <di:waypoint x="1205" y="230" />
+        <di:waypoint x="1205" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_BankStatement_di" bpmnElement="SequenceFlow_BankStatement">
+        <di:waypoint x="985" y="320" />
+        <di:waypoint x="1040" y="320" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="972" y="290" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_BankStatementExtracted_di" bpmnElement="SequenceFlow_BankStatementExtracted">
+        <di:waypoint x="1140" y="320" />
+        <di:waypoint x="1180" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_EmploymentLetter_di" bpmnElement="SequenceFlow_EmploymentLetter">
+        <di:waypoint x="960" y="345" />
+        <di:waypoint x="960" y="410" />
+        <di:waypoint x="1040" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="972" y="380" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_EmploymentLetterExtracted_di" bpmnElement="SequenceFlow_EmploymentLetterExtracted">
+        <di:waypoint x="1140" y="410" />
+        <di:waypoint x="1205" y="410" />
+        <di:waypoint x="1205" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_PropertyValuation_di" bpmnElement="SequenceFlow_PropertyValuation">
+        <di:waypoint x="960" y="345" />
+        <di:waypoint x="960" y="500" />
+        <di:waypoint x="1040" y="500" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="972" y="470" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_PropertyValuationExtracted_di" bpmnElement="SequenceFlow_PropertyValuationExtracted">
+        <di:waypoint x="1140" y="500" />
+        <di:waypoint x="1205" y="500" />
+        <di:waypoint x="1205" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ExtractionStarted_di" bpmnElement="SequenceFlow_ExtractionStarted">
+        <di:waypoint x="908" y="320" />
+        <di:waypoint x="935" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Gateway_DocumentHandled_di" bpmnElement="Gateway_DocumentHandled" isMarkerVisible="true">
+        <dc:Bounds x="1330" y="295" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryEvent_ExtractionFailed_di" bpmnElement="BoundaryEvent_ExtractionFailed">
+        <dc:Bounds x="1157" y="552" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1180" y="593" width="79" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_TypeCertain_di" bpmnElement="TextAnnotation_TypeCertain">
+        <dc:Bounds x="460" y="130" width="170" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryEvent_ClassificationFailed_di" bpmnElement="BoundaryEvent_ClassificationFailed">
+        <dc:Bounds x="397" y="342" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_DocumentReceived_di" bpmnElement="SequenceFlow_DocumentReceived">
+        <di:waypoint x="323" y="320" />
+        <di:waypoint x="365" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToDocumentTypeCertain_di" bpmnElement="SequenceFlow_ToDocumentTypeCertain">
+        <di:waypoint x="465" y="320" />
+        <di:waypoint x="515" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_TypeCertain_di" bpmnElement="SequenceFlow_TypeCertain">
+        <di:waypoint x="565" y="320" />
+        <di:waypoint x="755" y="320" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="650" y="302" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_TypeNotCertain_di" bpmnElement="SequenceFlow_TypeNotCertain">
+        <di:waypoint x="540" y="345" />
+        <di:waypoint x="540" y="395" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="546" y="360" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_TypeConfirmed_di" bpmnElement="SequenceFlow_TypeConfirmed">
+        <di:waypoint x="705" y="420" />
+        <di:waypoint x="780" y="420" />
+        <di:waypoint x="780" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToExtractDocumentData_di" bpmnElement="SequenceFlow_ToExtractDocumentData">
+        <di:waypoint x="805" y="320" />
+        <di:waypoint x="850" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ClassificationFailed_di" bpmnElement="SequenceFlow_ClassificationFailed">
+        <di:waypoint x="415" y="378" />
+        <di:waypoint x="415" y="420" />
+        <di:waypoint x="515" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToConfirmDocumentType_di" bpmnElement="SequenceFlow_ToConfirmDocumentType">
+        <di:waypoint x="565" y="420" />
+        <di:waypoint x="605" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToDocumentHandled_di" bpmnElement="SequenceFlow_ToDocumentHandled">
+        <di:waypoint x="1300" y="320" />
+        <di:waypoint x="1330" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ExtractionFailed_di" bpmnElement="SequenceFlow_ExtractionFailed">
+        <di:waypoint x="1175" y="588" />
+        <di:waypoint x="1175" y="610" />
+        <di:waypoint x="1355" y="610" />
+        <di:waypoint x="1355" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_DocumentProcessed_di" bpmnElement="SequenceFlow_DocumentProcessed">
+        <di:waypoint x="1380" y="320" />
+        <di:waypoint x="1412" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_TypeCertain_di" bpmnElement="Association_TypeCertain">
+        <di:waypoint x="540" y="295" />
+        <di:waypoint x="540" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_CollectProcessedDocuments_di" bpmnElement="Task_CollectProcessedDocuments">
+        <dc:Bounds x="1530" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckDocumentsComplete_di" bpmnElement="Task_CheckDocumentsComplete">
+        <dc:Bounds x="1680" y="280" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_PackageComplete_di" bpmnElement="Gateway_PackageComplete" isMarkerVisible="true">
+        <dc:Bounds x="1830" y="295" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1829" y="257.5" width="51" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CompareDocuments_di" bpmnElement="Task_CompareDocuments">
+        <dc:Bounds x="1930" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FindApplicationIssues_di" bpmnElement="Task_FindApplicationIssues">
+        <dc:Bounds x="2080" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_IssuesFound_di" bpmnElement="Gateway_IssuesFound" isMarkerVisible="true">
+        <dc:Bounds x="2230" y="295" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2220" y="271" width="69" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewApplication_di" bpmnElement="Task_ReviewApplication">
+        <dc:Bounds x="2330" y="440" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ReviewDecision_di" bpmnElement="Gateway_ReviewDecision" isMarkerVisible="true">
+        <dc:Bounds x="2480" y="455" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ReadyForUnderwriting_di" bpmnElement="Gateway_ReadyForUnderwriting" isMarkerVisible="true">
+        <dc:Bounds x="2480" y="295" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_HandOverToUnderwriting_di" bpmnElement="Task_HandOverToUnderwriting">
+        <dc:Bounds x="2610" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ReadyForUnderwriting_di" bpmnElement="EndEvent_ReadyForUnderwriting">
+        <dc:Bounds x="2782" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2770" y="338" width="60" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ApplicationRejected_di" bpmnElement="EndEvent_ApplicationRejected">
+        <dc:Bounds x="2782" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2773" y="498" width="54" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DocumentsRequested_di" bpmnElement="Gateway_DocumentsRequested" isMarkerVisible="true">
+        <dc:Bounds x="1830" y="645" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RequestMissingDocuments_di" bpmnElement="Task_RequestMissingDocuments">
+        <dc:Bounds x="1630" y="630" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_ProcessPurpose_di" bpmnElement="TextAnnotation_ProcessPurpose">
+        <dc:Bounds x="20" y="90" width="215" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_PackageComplete_di" bpmnElement="TextAnnotation_PackageComplete">
+        <dc:Bounds x="1770" y="110" width="190" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_ApplicationReceived_di" bpmnElement="SequenceFlow_ApplicationReceived">
+        <di:waypoint x="113" y="320" />
+        <di:waypoint x="155" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToReadEachDocument_di" bpmnElement="SequenceFlow_ToReadEachDocument">
+        <di:waypoint x="205" y="320" />
+        <di:waypoint x="255" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToCollectProcessedDocuments_di" bpmnElement="SequenceFlow_ToCollectProcessedDocuments">
+        <di:waypoint x="1470" y="320" />
+        <di:waypoint x="1530" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToCheckDocumentsComplete_di" bpmnElement="SequenceFlow_ToCheckDocumentsComplete">
+        <di:waypoint x="1630" y="320" />
+        <di:waypoint x="1680" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToPackageComplete_di" bpmnElement="SequenceFlow_ToPackageComplete">
+        <di:waypoint x="1780" y="320" />
+        <di:waypoint x="1830" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_PackageComplete_di" bpmnElement="SequenceFlow_PackageComplete">
+        <di:waypoint x="1880" y="320" />
+        <di:waypoint x="1930" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_PackageIncomplete_di" bpmnElement="SequenceFlow_PackageIncomplete">
+        <di:waypoint x="1855" y="345" />
+        <di:waypoint x="1855" y="645" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1863" y="486" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToRequestMissingDocuments_di" bpmnElement="SequenceFlow_ToRequestMissingDocuments">
+        <di:waypoint x="1830" y="670" />
+        <di:waypoint x="1730" y="670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_NewDocumentsUploaded_di" bpmnElement="SequenceFlow_NewDocumentsUploaded">
+        <di:waypoint x="1630" y="670" />
+        <di:waypoint x="180" y="670" />
+        <di:waypoint x="180" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToFindApplicationIssues_di" bpmnElement="SequenceFlow_ToFindApplicationIssues">
+        <di:waypoint x="2030" y="320" />
+        <di:waypoint x="2080" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToIssuesFound_di" bpmnElement="SequenceFlow_ToIssuesFound">
+        <di:waypoint x="2180" y="320" />
+        <di:waypoint x="2230" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_NoIssues_di" bpmnElement="SequenceFlow_NoIssues">
+        <di:waypoint x="2280" y="320" />
+        <di:waypoint x="2480" y="320" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2372" y="295" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_IssuesFound_di" bpmnElement="SequenceFlow_IssuesFound">
+        <di:waypoint x="2255" y="345" />
+        <di:waypoint x="2255" y="480" />
+        <di:waypoint x="2330" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToReviewDecision_di" bpmnElement="SequenceFlow_ToReviewDecision">
+        <di:waypoint x="2430" y="480" />
+        <di:waypoint x="2480" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_Approved_di" bpmnElement="SequenceFlow_Approved">
+        <di:waypoint x="2505" y="455" />
+        <di:waypoint x="2505" y="345" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2466" y="392" width="41" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_Rejected_di" bpmnElement="SequenceFlow_Rejected">
+        <di:waypoint x="2530" y="480" />
+        <di:waypoint x="2782" y="480" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2640" y="455" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_DocumentsRequested_di" bpmnElement="SequenceFlow_DocumentsRequested">
+        <di:waypoint x="2505" y="505" />
+        <di:waypoint x="2505" y="670" />
+        <di:waypoint x="1880" y="670" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2493" y="577" width="54" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToHandOverToUnderwriting_di" bpmnElement="SequenceFlow_ToHandOverToUnderwriting">
+        <di:waypoint x="2530" y="320" />
+        <di:waypoint x="2610" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_ToReadyForUnderwriting_di" bpmnElement="SequenceFlow_ToReadyForUnderwriting">
+        <di:waypoint x="2710" y="320" />
+        <di:waypoint x="2782" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_ProcessPurpose_di" bpmnElement="Association_ProcessPurpose">
+        <di:waypoint x="95" y="302" />
+        <di:waypoint x="95" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_PackageComplete_di" bpmnElement="Association_PackageComplete">
+        <di:waypoint x="1855" y="295" />
+        <di:waypoint x="1855" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

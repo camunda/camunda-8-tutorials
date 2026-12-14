@@ -1,0 +1,2667 @@
+{
+  "$schema": "https://camunda.com/json-schema/cpt-test-cases/8.9/schema.json",
+  "processId": "MortgageApplicationDocumentCheckProcess",
+  "testCases": [
+    {
+      "name": "Complete and consistent package goes to underwriting",
+      "description": "Five documents, all classified with HIGH confidence, extracted values that agree. No user task.",
+      "instructions": [
+        {
+          "type": "CREATE_PROCESS_INSTANCE",
+          "processDefinitionSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "applicantName": "Erika Mustermann",
+            "loanAmount": 240000,
+            "propertyPostcode": "50667",
+            "checkDate": "2026-11-03",
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-0-identity-document.pdf",
+                "contentHash": "hash-0",
+                "metadata": {
+                  "fileName": "identity-document.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-1-pay-stub.pdf",
+                "contentHash": "hash-1",
+                "metadata": {
+                  "fileName": "pay-stub.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-2-bank-statement.pdf",
+                "contentHash": "hash-2",
+                "metadata": {
+                  "fileName": "bank-statement.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-3-employment-letter.pdf",
+                "contentHash": "hash-3",
+                "metadata": {
+                  "fileName": "employment-letter.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-4-property-valuation.pdf",
+                "contentHash": "hash-4",
+                "metadata": {
+                  "fileName": "property-valuation.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "ID",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PAY_STUB",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "BANK_STATEMENT",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "EMPLOYMENT_LETTER",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PROPERTY_VALUATION",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractIdentityDocument"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "fullName": "ERIKA MUSTERMANN",
+                "dateOfBirth": "1983-08-12",
+                "idDocumentKind": "NATIONAL_ID",
+                "documentNumber": "L01X00T47",
+                "issuingCountry": "DE",
+                "expiryDate": "2031-08-01"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPayStub"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "payPeriodStart": "2026-10-01",
+                "payPeriodEnd": "2026-10-31",
+                "payDate": "2026-10-28",
+                "grossPay": 4250.0,
+                "netPay": 3100.0,
+                "currency": "EUR"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractBankStatement"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "accountHolderName": "ERIKA MUSTERMANN",
+                "bankName": "Harbor Lane Bank",
+                "statementPeriodStart": "2026-10-01",
+                "statementPeriodEnd": "2026-10-31",
+                "closingBalance": 3902.06,
+                "currency": "EUR",
+                "salaryDeposits": [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ],
+                "returnedPayments": 0
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractEmploymentLetter"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "jobTitle": "Senior Logistics Planner",
+                "employmentStartDate": "2021-03-15",
+                "contractType": "PERMANENT",
+                "probationEndDate": null,
+                "annualGrossSalary": 51000,
+                "letterDate": "2026-11-02"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPropertyValuation"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "propertyAddress": "Musterweg 5, 50667 Köln",
+                "propertyPostcode": "50667",
+                "valuationDate": "2026-10-15",
+                "marketValue": 320000,
+                "currency": "EUR",
+                "valuerName": "Meridian Valuations",
+                "materialConcerns": null
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "EndEvent_ReadyForUnderwriting"
+            }
+          ],
+          "state": "IS_COMPLETED"
+        },
+        {
+          "type": "ASSERT_PROCESS_INSTANCE",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "state": "IS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "name": "Unsure classification is confirmed by a person",
+      "description": "One document comes back UNCLASSIFIED with LOW confidence. A person picks Bank statement, and the run continues to underwriting.",
+      "instructions": [
+        {
+          "type": "CREATE_PROCESS_INSTANCE",
+          "processDefinitionSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "applicantName": "Erika Mustermann",
+            "loanAmount": 240000,
+            "propertyPostcode": "50667",
+            "checkDate": "2026-11-03",
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-0-identity-document.pdf",
+                "contentHash": "hash-0",
+                "metadata": {
+                  "fileName": "identity-document.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-1-pay-stub.pdf",
+                "contentHash": "hash-1",
+                "metadata": {
+                  "fileName": "pay-stub.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-2-bank-statement.pdf",
+                "contentHash": "hash-2",
+                "metadata": {
+                  "fileName": "bank-statement.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-3-employment-letter.pdf",
+                "contentHash": "hash-3",
+                "metadata": {
+                  "fileName": "employment-letter.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-4-property-valuation.pdf",
+                "contentHash": "hash-4",
+                "metadata": {
+                  "fileName": "property-valuation.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "ID",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PAY_STUB",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "EMPLOYMENT_LETTER",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PROPERTY_VALUATION",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "UNCLASSIFIED",
+              "confidence": "LOW",
+              "reasoning": "Looks like a statement, but no bank is named.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "Task_ConfirmDocumentType"
+            }
+          ],
+          "state": "IS_ACTIVE"
+        },
+        {
+          "type": "COMPLETE_USER_TASK",
+          "userTaskSelector": {
+            "elementId": "Task_ConfirmDocumentType"
+          },
+          "variables": {
+            "documentType": "BANK_STATEMENT"
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractIdentityDocument"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "fullName": "ERIKA MUSTERMANN",
+                "dateOfBirth": "1983-08-12",
+                "idDocumentKind": "NATIONAL_ID",
+                "documentNumber": "L01X00T47",
+                "issuingCountry": "DE",
+                "expiryDate": "2031-08-01"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPayStub"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "payPeriodStart": "2026-10-01",
+                "payPeriodEnd": "2026-10-31",
+                "payDate": "2026-10-28",
+                "grossPay": 4250.0,
+                "netPay": 3100.0,
+                "currency": "EUR"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractBankStatement"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "accountHolderName": "ERIKA MUSTERMANN",
+                "bankName": "Harbor Lane Bank",
+                "statementPeriodStart": "2026-10-01",
+                "statementPeriodEnd": "2026-10-31",
+                "closingBalance": 3902.06,
+                "currency": "EUR",
+                "salaryDeposits": [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ],
+                "returnedPayments": 0
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractEmploymentLetter"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "jobTitle": "Senior Logistics Planner",
+                "employmentStartDate": "2021-03-15",
+                "contractType": "PERMANENT",
+                "probationEndDate": null,
+                "annualGrossSalary": 51000,
+                "letterDate": "2026-11-02"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPropertyValuation"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "propertyAddress": "Musterweg 5, 50667 Köln",
+                "propertyPostcode": "50667",
+                "valuationDate": "2026-10-15",
+                "marketValue": 320000,
+                "currency": "EUR",
+                "valuerName": "Meridian Valuations",
+                "materialConcerns": null
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "EndEvent_ReadyForUnderwriting"
+            }
+          ],
+          "state": "IS_COMPLETED"
+        },
+        {
+          "type": "ASSERT_PROCESS_INSTANCE",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "state": "IS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "name": "Failed classification is confirmed by a person",
+      "description": "The classification call fails with an IDP error. The boundary event routes the document to Confirm document type.",
+      "instructions": [
+        {
+          "type": "CREATE_PROCESS_INSTANCE",
+          "processDefinitionSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "applicantName": "Erika Mustermann",
+            "loanAmount": 240000,
+            "propertyPostcode": "50667",
+            "checkDate": "2026-11-03",
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-0-identity-document.pdf",
+                "contentHash": "hash-0",
+                "metadata": {
+                  "fileName": "identity-document.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-1-pay-stub.pdf",
+                "contentHash": "hash-1",
+                "metadata": {
+                  "fileName": "pay-stub.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-2-bank-statement.pdf",
+                "contentHash": "hash-2",
+                "metadata": {
+                  "fileName": "bank-statement.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-3-employment-letter.pdf",
+                "contentHash": "hash-3",
+                "metadata": {
+                  "fileName": "employment-letter.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-4-property-valuation.pdf",
+                "contentHash": "hash-4",
+                "metadata": {
+                  "fileName": "property-valuation.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "ID",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PAY_STUB",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "EMPLOYMENT_LETTER",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PROPERTY_VALUATION",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "THROW_BPMN_ERROR_FROM_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "errorCode": "IDP_FAILED",
+          "errorMessage": "LLM endpoint returned 503"
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "Task_ConfirmDocumentType"
+            }
+          ],
+          "state": "IS_ACTIVE"
+        },
+        {
+          "type": "COMPLETE_USER_TASK",
+          "userTaskSelector": {
+            "elementId": "Task_ConfirmDocumentType"
+          },
+          "variables": {
+            "documentType": "BANK_STATEMENT"
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractIdentityDocument"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "fullName": "ERIKA MUSTERMANN",
+                "dateOfBirth": "1983-08-12",
+                "idDocumentKind": "NATIONAL_ID",
+                "documentNumber": "L01X00T47",
+                "issuingCountry": "DE",
+                "expiryDate": "2031-08-01"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPayStub"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "payPeriodStart": "2026-10-01",
+                "payPeriodEnd": "2026-10-31",
+                "payDate": "2026-10-28",
+                "grossPay": 4250.0,
+                "netPay": 3100.0,
+                "currency": "EUR"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractBankStatement"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "accountHolderName": "ERIKA MUSTERMANN",
+                "bankName": "Harbor Lane Bank",
+                "statementPeriodStart": "2026-10-01",
+                "statementPeriodEnd": "2026-10-31",
+                "closingBalance": 3902.06,
+                "currency": "EUR",
+                "salaryDeposits": [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ],
+                "returnedPayments": 0
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractEmploymentLetter"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "jobTitle": "Senior Logistics Planner",
+                "employmentStartDate": "2021-03-15",
+                "contractType": "PERMANENT",
+                "probationEndDate": null,
+                "annualGrossSalary": 51000,
+                "letterDate": "2026-11-02"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPropertyValuation"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "propertyAddress": "Musterweg 5, 50667 Köln",
+                "propertyPostcode": "50667",
+                "valuationDate": "2026-10-15",
+                "marketValue": 320000,
+                "currency": "EUR",
+                "valuerName": "Meridian Valuations",
+                "materialConcerns": null
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "EndEvent_ReadyForUnderwriting"
+            }
+          ],
+          "state": "IS_COMPLETED"
+        },
+        {
+          "type": "ASSERT_PROCESS_INSTANCE",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "state": "IS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "name": "Missing bank statement is requested and then uploaded",
+      "description": "The package has no bank statement. Request missing documents asks for it, the upload goes through classification and extraction, and the run continues to underwriting.",
+      "instructions": [
+        {
+          "type": "CREATE_PROCESS_INSTANCE",
+          "processDefinitionSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "applicantName": "Erika Mustermann",
+            "loanAmount": 240000,
+            "propertyPostcode": "50667",
+            "checkDate": "2026-11-03",
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-0-identity-document.pdf",
+                "contentHash": "hash-0",
+                "metadata": {
+                  "fileName": "identity-document.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-1-pay-stub.pdf",
+                "contentHash": "hash-1",
+                "metadata": {
+                  "fileName": "pay-stub.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-2-employment-letter.pdf",
+                "contentHash": "hash-2",
+                "metadata": {
+                  "fileName": "employment-letter.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-3-property-valuation.pdf",
+                "contentHash": "hash-3",
+                "metadata": {
+                  "fileName": "property-valuation.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "ID",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PAY_STUB",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "EMPLOYMENT_LETTER",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PROPERTY_VALUATION",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractIdentityDocument"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "fullName": "ERIKA MUSTERMANN",
+                "dateOfBirth": "1983-08-12",
+                "idDocumentKind": "NATIONAL_ID",
+                "documentNumber": "L01X00T47",
+                "issuingCountry": "DE",
+                "expiryDate": "2031-08-01"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPayStub"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "payPeriodStart": "2026-10-01",
+                "payPeriodEnd": "2026-10-31",
+                "payDate": "2026-10-28",
+                "grossPay": 4250.0,
+                "netPay": 3100.0,
+                "currency": "EUR"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractEmploymentLetter"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "jobTitle": "Senior Logistics Planner",
+                "employmentStartDate": "2021-03-15",
+                "contractType": "PERMANENT",
+                "probationEndDate": null,
+                "annualGrossSalary": 51000,
+                "letterDate": "2026-11-02"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPropertyValuation"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "propertyAddress": "Musterweg 5, 50667 Köln",
+                "propertyPostcode": "50667",
+                "valuationDate": "2026-10-15",
+                "marketValue": 320000,
+                "currency": "EUR",
+                "valuerName": "Meridian Valuations",
+                "materialConcerns": null
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "Task_RequestMissingDocuments"
+            }
+          ],
+          "state": "IS_ACTIVE"
+        },
+        {
+          "type": "ASSERT_VARIABLES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "missingDocuments": [
+              "Bank statement"
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_USER_TASK",
+          "userTaskSelector": {
+            "elementId": "Task_RequestMissingDocuments"
+          },
+          "variables": {
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-9-bank-statement.pdf",
+                "contentHash": "hash-9",
+                "metadata": {
+                  "fileName": "bank-statement.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "BANK_STATEMENT",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractBankStatement"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "accountHolderName": "ERIKA MUSTERMANN",
+                "bankName": "Harbor Lane Bank",
+                "statementPeriodStart": "2026-10-01",
+                "statementPeriodEnd": "2026-10-31",
+                "closingBalance": 3902.06,
+                "currency": "EUR",
+                "salaryDeposits": [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ],
+                "returnedPayments": 0
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "EndEvent_ReadyForUnderwriting"
+            }
+          ],
+          "state": "IS_COMPLETED"
+        },
+        {
+          "type": "ASSERT_PROCESS_INSTANCE",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "state": "IS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "name": "Reviewer approves an application with issues",
+      "description": "Net pay doesn't match the salary deposit and the contract is fixed-term. The reviewer sees both issues and approves.",
+      "instructions": [
+        {
+          "type": "CREATE_PROCESS_INSTANCE",
+          "processDefinitionSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "applicantName": "Erika Mustermann",
+            "loanAmount": 240000,
+            "propertyPostcode": "50667",
+            "checkDate": "2026-11-03",
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-0-identity-document.pdf",
+                "contentHash": "hash-0",
+                "metadata": {
+                  "fileName": "identity-document.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-1-pay-stub.pdf",
+                "contentHash": "hash-1",
+                "metadata": {
+                  "fileName": "pay-stub.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-2-bank-statement.pdf",
+                "contentHash": "hash-2",
+                "metadata": {
+                  "fileName": "bank-statement.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-3-employment-letter.pdf",
+                "contentHash": "hash-3",
+                "metadata": {
+                  "fileName": "employment-letter.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-4-property-valuation.pdf",
+                "contentHash": "hash-4",
+                "metadata": {
+                  "fileName": "property-valuation.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "ID",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PAY_STUB",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "BANK_STATEMENT",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "EMPLOYMENT_LETTER",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PROPERTY_VALUATION",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractIdentityDocument"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "fullName": "ERIKA MUSTERMANN",
+                "dateOfBirth": "1983-08-12",
+                "idDocumentKind": "NATIONAL_ID",
+                "documentNumber": "L01X00T47",
+                "issuingCountry": "DE",
+                "expiryDate": "2031-08-01"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPayStub"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "payPeriodStart": "2026-10-01",
+                "payPeriodEnd": "2026-10-31",
+                "payDate": "2026-10-28",
+                "grossPay": 5100.0,
+                "netPay": 3720.0,
+                "currency": "EUR"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractBankStatement"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "accountHolderName": "ERIKA MUSTERMANN",
+                "bankName": "Harbor Lane Bank",
+                "statementPeriodStart": "2026-10-01",
+                "statementPeriodEnd": "2026-10-31",
+                "closingBalance": 3902.06,
+                "currency": "EUR",
+                "salaryDeposits": [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ],
+                "returnedPayments": 0
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractEmploymentLetter"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "jobTitle": "Senior Logistics Planner",
+                "employmentStartDate": "2021-03-15",
+                "contractType": "FIXED_TERM",
+                "probationEndDate": null,
+                "annualGrossSalary": 51000,
+                "letterDate": "2026-11-02"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPropertyValuation"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "propertyAddress": "Musterweg 5, 50667 Köln",
+                "propertyPostcode": "50667",
+                "valuationDate": "2026-10-15",
+                "marketValue": 320000,
+                "currency": "EUR",
+                "valuerName": "Meridian Valuations",
+                "materialConcerns": null
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "Task_ReviewApplication"
+            }
+          ],
+          "state": "IS_ACTIVE"
+        },
+        {
+          "type": "ASSERT_VARIABLES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "issues": [
+              {
+                "code": "INCOME_MISMATCH",
+                "message": "Net pay and the salary deposit differ by more than 5%"
+              },
+              {
+                "code": "NOT_PERMANENT",
+                "message": "Employment is not permanent"
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_USER_TASK",
+          "userTaskSelector": {
+            "elementId": "Task_ReviewApplication"
+          },
+          "variables": {
+            "reviewDecision": "APPROVE",
+            "reviewComment": "Fixed-term contract is renewed every year."
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "EndEvent_ReadyForUnderwriting"
+            }
+          ],
+          "state": "IS_COMPLETED"
+        },
+        {
+          "type": "ASSERT_PROCESS_INSTANCE",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "state": "IS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "name": "Reviewer rejects an application with issues",
+      "description": "Same issues as above. The reviewer rejects the application.",
+      "instructions": [
+        {
+          "type": "CREATE_PROCESS_INSTANCE",
+          "processDefinitionSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "applicantName": "Erika Mustermann",
+            "loanAmount": 240000,
+            "propertyPostcode": "50667",
+            "checkDate": "2026-11-03",
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-0-identity-document.pdf",
+                "contentHash": "hash-0",
+                "metadata": {
+                  "fileName": "identity-document.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-1-pay-stub.pdf",
+                "contentHash": "hash-1",
+                "metadata": {
+                  "fileName": "pay-stub.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-2-bank-statement.pdf",
+                "contentHash": "hash-2",
+                "metadata": {
+                  "fileName": "bank-statement.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-3-employment-letter.pdf",
+                "contentHash": "hash-3",
+                "metadata": {
+                  "fileName": "employment-letter.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-4-property-valuation.pdf",
+                "contentHash": "hash-4",
+                "metadata": {
+                  "fileName": "property-valuation.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "ID",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PAY_STUB",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "BANK_STATEMENT",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "EMPLOYMENT_LETTER",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PROPERTY_VALUATION",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractIdentityDocument"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "fullName": "ERIKA MUSTERMANN",
+                "dateOfBirth": "1983-08-12",
+                "idDocumentKind": "NATIONAL_ID",
+                "documentNumber": "L01X00T47",
+                "issuingCountry": "DE",
+                "expiryDate": "2031-08-01"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPayStub"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "payPeriodStart": "2026-10-01",
+                "payPeriodEnd": "2026-10-31",
+                "payDate": "2026-10-28",
+                "grossPay": 5100.0,
+                "netPay": 3720.0,
+                "currency": "EUR"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractBankStatement"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "accountHolderName": "ERIKA MUSTERMANN",
+                "bankName": "Harbor Lane Bank",
+                "statementPeriodStart": "2026-10-01",
+                "statementPeriodEnd": "2026-10-31",
+                "closingBalance": 3902.06,
+                "currency": "EUR",
+                "salaryDeposits": [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ],
+                "returnedPayments": 0
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractEmploymentLetter"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "jobTitle": "Senior Logistics Planner",
+                "employmentStartDate": "2021-03-15",
+                "contractType": "FIXED_TERM",
+                "probationEndDate": null,
+                "annualGrossSalary": 51000,
+                "letterDate": "2026-11-02"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPropertyValuation"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "propertyAddress": "Musterweg 5, 50667 Köln",
+                "propertyPostcode": "50667",
+                "valuationDate": "2026-10-15",
+                "marketValue": 320000,
+                "currency": "EUR",
+                "valuerName": "Meridian Valuations",
+                "materialConcerns": null
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "Task_ReviewApplication"
+            }
+          ],
+          "state": "IS_ACTIVE"
+        },
+        {
+          "type": "COMPLETE_USER_TASK",
+          "userTaskSelector": {
+            "elementId": "Task_ReviewApplication"
+          },
+          "variables": {
+            "reviewDecision": "REJECT",
+            "reviewComment": "Income can't be verified."
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "EndEvent_ApplicationRejected"
+            }
+          ],
+          "state": "IS_COMPLETED"
+        },
+        {
+          "type": "ASSERT_PROCESS_INSTANCE",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "state": "IS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "name": "Reviewer requests a corrected document",
+      "description": "The employment letter says fixed-term. The reviewer asks for a new letter; the newest letter replaces the old one in the checks and the run continues to underwriting.",
+      "instructions": [
+        {
+          "type": "CREATE_PROCESS_INSTANCE",
+          "processDefinitionSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "applicantName": "Erika Mustermann",
+            "loanAmount": 240000,
+            "propertyPostcode": "50667",
+            "checkDate": "2026-11-03",
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-0-identity-document.pdf",
+                "contentHash": "hash-0",
+                "metadata": {
+                  "fileName": "identity-document.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-1-pay-stub.pdf",
+                "contentHash": "hash-1",
+                "metadata": {
+                  "fileName": "pay-stub.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-2-bank-statement.pdf",
+                "contentHash": "hash-2",
+                "metadata": {
+                  "fileName": "bank-statement.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-3-employment-letter.pdf",
+                "contentHash": "hash-3",
+                "metadata": {
+                  "fileName": "employment-letter.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-4-property-valuation.pdf",
+                "contentHash": "hash-4",
+                "metadata": {
+                  "fileName": "property-valuation.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "ID",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PAY_STUB",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "BANK_STATEMENT",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "EMPLOYMENT_LETTER",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PROPERTY_VALUATION",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractIdentityDocument"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "fullName": "ERIKA MUSTERMANN",
+                "dateOfBirth": "1983-08-12",
+                "idDocumentKind": "NATIONAL_ID",
+                "documentNumber": "L01X00T47",
+                "issuingCountry": "DE",
+                "expiryDate": "2031-08-01"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPayStub"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "payPeriodStart": "2026-10-01",
+                "payPeriodEnd": "2026-10-31",
+                "payDate": "2026-10-28",
+                "grossPay": 4250.0,
+                "netPay": 3100.0,
+                "currency": "EUR"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractBankStatement"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "accountHolderName": "ERIKA MUSTERMANN",
+                "bankName": "Harbor Lane Bank",
+                "statementPeriodStart": "2026-10-01",
+                "statementPeriodEnd": "2026-10-31",
+                "closingBalance": 3902.06,
+                "currency": "EUR",
+                "salaryDeposits": [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ],
+                "returnedPayments": 0
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractEmploymentLetter"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "jobTitle": "Senior Logistics Planner",
+                "employmentStartDate": "2021-03-15",
+                "contractType": "FIXED_TERM",
+                "probationEndDate": null,
+                "annualGrossSalary": 51000,
+                "letterDate": "2026-11-02"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPropertyValuation"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "propertyAddress": "Musterweg 5, 50667 Köln",
+                "propertyPostcode": "50667",
+                "valuationDate": "2026-10-15",
+                "marketValue": 320000,
+                "currency": "EUR",
+                "valuerName": "Meridian Valuations",
+                "materialConcerns": null
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "Task_ReviewApplication"
+            }
+          ],
+          "state": "IS_ACTIVE"
+        },
+        {
+          "type": "ASSERT_VARIABLES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "issues": [
+              {
+                "code": "NOT_PERMANENT",
+                "message": "Employment is not permanent"
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_USER_TASK",
+          "userTaskSelector": {
+            "elementId": "Task_ReviewApplication"
+          },
+          "variables": {
+            "reviewDecision": "REQUEST_DOCUMENTS",
+            "reviewComment": "Please upload your new permanent contract letter."
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "Task_RequestMissingDocuments"
+            }
+          ],
+          "state": "IS_ACTIVE"
+        },
+        {
+          "type": "COMPLETE_USER_TASK",
+          "userTaskSelector": {
+            "elementId": "Task_RequestMissingDocuments"
+          },
+          "variables": {
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-9-employment-letter-2.pdf",
+                "contentHash": "hash-9",
+                "metadata": {
+                  "fileName": "employment-letter-2.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "EMPLOYMENT_LETTER",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractEmploymentLetter"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "jobTitle": "Senior Logistics Planner",
+                "employmentStartDate": "2021-03-15",
+                "contractType": "PERMANENT",
+                "probationEndDate": null,
+                "annualGrossSalary": 51000,
+                "letterDate": "2026-11-02"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "EndEvent_ReadyForUnderwriting"
+            }
+          ],
+          "state": "IS_COMPLETED"
+        },
+        {
+          "type": "ASSERT_PROCESS_INSTANCE",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "state": "IS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "name": "Failed extraction sends the application to review",
+      "description": "Extracting the pay stub fails with an IDP error. The document continues without data, so the checks report the unread fields and the reviewer decides.",
+      "instructions": [
+        {
+          "type": "CREATE_PROCESS_INSTANCE",
+          "processDefinitionSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "variables": {
+            "applicantName": "Erika Mustermann",
+            "loanAmount": 240000,
+            "propertyPostcode": "50667",
+            "checkDate": "2026-11-03",
+            "documents": [
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-0-identity-document.pdf",
+                "contentHash": "hash-0",
+                "metadata": {
+                  "fileName": "identity-document.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-1-pay-stub.pdf",
+                "contentHash": "hash-1",
+                "metadata": {
+                  "fileName": "pay-stub.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-2-bank-statement.pdf",
+                "contentHash": "hash-2",
+                "metadata": {
+                  "fileName": "bank-statement.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-3-employment-letter.pdf",
+                "contentHash": "hash-3",
+                "metadata": {
+                  "fileName": "employment-letter.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              },
+              {
+                "camunda.document.type": "camunda",
+                "storeId": "in-memory",
+                "documentId": "doc-4-property-valuation.pdf",
+                "contentHash": "hash-4",
+                "metadata": {
+                  "fileName": "property-valuation.pdf",
+                  "contentType": "application/pdf",
+                  "size": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "ID",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PAY_STUB",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "BANK_STATEMENT",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "EMPLOYMENT_LETTER",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ClassifyDocument"
+          },
+          "variables": {
+            "classification": {
+              "extractedValue": "PROPERTY_VALUATION",
+              "confidence": "HIGH",
+              "reasoning": "Clear match.",
+              "metadata": {
+                "tokenUsage": 100,
+                "latencyMs": 800
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractIdentityDocument"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "fullName": "ERIKA MUSTERMANN",
+                "dateOfBirth": "1983-08-12",
+                "idDocumentKind": "NATIONAL_ID",
+                "documentNumber": "L01X00T47",
+                "issuingCountry": "DE",
+                "expiryDate": "2031-08-01"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractBankStatement"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "accountHolderName": "ERIKA MUSTERMANN",
+                "bankName": "Harbor Lane Bank",
+                "statementPeriodStart": "2026-10-01",
+                "statementPeriodEnd": "2026-10-31",
+                "closingBalance": 3902.06,
+                "currency": "EUR",
+                "salaryDeposits": [
+                  {
+                    "date": "2026-10-28",
+                    "amount": 3100.0,
+                    "payer": "NORTHWIND LOGISTICS"
+                  }
+                ],
+                "returnedPayments": 0
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractEmploymentLetter"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "employeeName": "ERIKA MUSTERMANN",
+                "employerName": "NORTHWIND LOGISTICS",
+                "jobTitle": "Senior Logistics Planner",
+                "employmentStartDate": "2021-03-15",
+                "contractType": "PERMANENT",
+                "probationEndDate": null,
+                "annualGrossSalary": 51000,
+                "letterDate": "2026-11-02"
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "COMPLETE_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPropertyValuation"
+          },
+          "variables": {
+            "extraction": {
+              "extractedFields": {
+                "propertyAddress": "Musterweg 5, 50667 Köln",
+                "propertyPostcode": "50667",
+                "valuationDate": "2026-10-15",
+                "marketValue": 320000,
+                "currency": "EUR",
+                "valuerName": "Meridian Valuations",
+                "materialConcerns": null
+              },
+              "metadata": {
+                "tokenUsage": 300,
+                "latencyMs": 1500
+              }
+            }
+          }
+        },
+        {
+          "type": "THROW_BPMN_ERROR_FROM_JOB",
+          "jobSelector": {
+            "elementId": "Task_ExtractPayStub"
+          },
+          "errorCode": "IDP_FAILED",
+          "errorMessage": "LLM response could not be parsed"
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "Task_ReviewApplication"
+            }
+          ],
+          "state": "IS_ACTIVE"
+        },
+        {
+          "type": "COMPLETE_USER_TASK",
+          "userTaskSelector": {
+            "elementId": "Task_ReviewApplication"
+          },
+          "variables": {
+            "reviewDecision": "REJECT",
+            "reviewComment": "Pay stub unreadable."
+          }
+        },
+        {
+          "type": "ASSERT_ELEMENT_INSTANCES",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "elementSelectors": [
+            {
+              "elementId": "EndEvent_ApplicationRejected"
+            }
+          ],
+          "state": "IS_COMPLETED"
+        },
+        {
+          "type": "ASSERT_PROCESS_INSTANCE",
+          "processInstanceSelector": {
+            "processDefinitionId": "MortgageApplicationDocumentCheckProcess"
+          },
+          "state": "IS_COMPLETED"
+        }
+      ]
+    }
+  ],
+  "_integrationTestNotes": "Headless suite (mvn test): the six IDP tasks are mocked with COMPLETE_JOB and THROW_BPMN_ERROR_FROM_JOB, using the expected values in sample-documents/*/expected.json. Integration tests with a live cluster should verify: (1) Task_ClassifyDocument (IDP classification connector, job type io.camunda:idp-classification-connector-template:1) returns classification.extractedValue ID, PAY_STUB, BANK_STATEMENT, EMPLOYMENT_LETTER or PROPERTY_VALUATION with HIGH confidence for each sample PDF; (2) the five Task_Extract* tasks (IDP unstructured extraction connector, job type io.camunda:idp-unstructured-connector-template:1) return extraction.extractedFields matching expected.json, including the formats Compare documents relies on (YYYY-MM-DD dates, plain numbers, upper-case names); (3) the Camunda-provided LLM accepts documents from the multimodal extractor; (4) a provider error raises the BPMN error IDP_FAILED through the errorExpression; (5) checkDate is set to 2026-11-03 so the fixed sample dates pass the 60-day pay stub check."
+}
